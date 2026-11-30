@@ -24,3 +24,5 @@ publish/
 !.env.example
 
 run.ps1
+
+**/Test
