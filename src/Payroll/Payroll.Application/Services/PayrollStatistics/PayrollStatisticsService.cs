@@ -17,16 +17,21 @@ public class PayrollStatisticsService
         Guid payrollPeriodID,
         CancellationToken cancellationToken = default)
     {
-        var period = await _context.PayrollPeriods
+        PayrollPeriodStatisticsPeriod? period = await _context.PayrollPeriods
             .AsNoTracking()
             .Where(p => p.PayrollPeriodID == payrollPeriodID)
-            .Select(p => new { p.PayrollPeriodID, p.Year, p.Month })
+            .Select(p => new PayrollPeriodStatisticsPeriod
+            {
+                PayrollPeriodID = p.PayrollPeriodID,
+                Year = p.Year,
+                Month = p.Month
+            })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (period == null)
             return null;
 
-        var payrolls = await GetPeriodPayrollRowsAsync(
+        List<PeriodPayrollRow> payrolls = await GetPeriodPayrollRowsAsync(
             payrollPeriodID,
             cancellationToken);
 
@@ -45,16 +50,21 @@ public class PayrollStatisticsService
         ValidateYear(year);
         ValidateMonth(month);
 
-        var period = await _context.PayrollPeriods
+        PayrollPeriodStatisticsPeriod? period = await _context.PayrollPeriods
             .AsNoTracking()
             .Where(p => p.Year == year && p.Month == month)
-            .Select(p => new { p.PayrollPeriodID, p.Year, p.Month })
+            .Select(p => new PayrollPeriodStatisticsPeriod
+            {
+                PayrollPeriodID = p.PayrollPeriodID,
+                Year = p.Year,
+                Month = p.Month
+            })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (period == null)
             return null;
 
-        var payrolls = await GetPeriodPayrollRowsAsync(
+        List<PeriodPayrollRow> payrolls = await GetPeriodPayrollRowsAsync(
             period.PayrollPeriodID,
             cancellationToken);
 
@@ -72,18 +82,23 @@ public class PayrollStatisticsService
         if (year.HasValue)
             ValidateYear(year.Value);
 
-        var periods = await _context.PayrollPeriods
+        List<PayrollPeriodStatisticsPeriod> periods = await _context.PayrollPeriods
             .AsNoTracking()
             .Where(p => !year.HasValue || p.Year == year.Value)
             .OrderBy(p => p.Year)
             .ThenBy(p => p.Month)
-            .Select(p => new { p.PayrollPeriodID, p.Year, p.Month })
+            .Select(p => new PayrollPeriodStatisticsPeriod
+            {
+                PayrollPeriodID = p.PayrollPeriodID,
+                Year = p.Year,
+                Month = p.Month
+            })
             .ToListAsync(cancellationToken);
 
-        var response = new List<PayrollPeriodSalaryStatisticsResponse>();
-        foreach (var period in periods)
+        List<PayrollPeriodSalaryStatisticsResponse> response = new();
+        foreach (PayrollPeriodStatisticsPeriod period in periods)
         {
-            var payrolls = await GetPeriodPayrollRowsAsync(
+            List<PeriodPayrollRow> payrolls = await GetPeriodPayrollRowsAsync(
                 period.PayrollPeriodID,
                 cancellationToken);
 
@@ -106,40 +121,28 @@ public class PayrollStatisticsService
         if (quarter.HasValue)
             ValidateQuarter(quarter.Value);
 
-        var payrolls = await _context.Payrolls
+        List<QuarterlyPayrollRow> payrolls = await _context.Payrolls
             .AsNoTracking()
             .Where(p => p.PayrollPeriod!.Year == year)
             .Where(p => !quarter.HasValue ||
                 (p.PayrollPeriod!.Month - 1) / 3 + 1 == quarter.Value)
-            .Select(p => new
+            .Select(p => new QuarterlyPayrollRow
             {
-                p.EmployeeID,
-                p.PayrollPeriod!.Month,
-                p.BaseSalary,
-                p.TotalAllowance,
-                p.TotalProjectAllowance,
-                p.TotalPayCut,
-                p.GrossSalary,
-                p.NetSalary
+                EmployeeID = p.EmployeeID,
+                Month = p.PayrollPeriod!.Month,
+                BaseSalary = p.BaseSalary,
+                TotalAllowance = p.TotalAllowance,
+                TotalProjectAllowance = p.TotalProjectAllowance,
+                TotalPayCut = p.TotalPayCut,
+                GrossSalary = p.GrossSalary,
+                NetSalary = p.NetSalary
             })
             .ToListAsync(cancellationToken);
 
         return payrolls
             .GroupBy(p => (p.Month - 1) / 3 + 1)
             .OrderBy(g => g.Key)
-            .Select(g => new PayrollQuarterSalaryStatisticsResponse
-            {
-                Year = year,
-                Quarter = g.Key,
-                EmployeeCount = g.Select(p => p.EmployeeID).Distinct().Count(),
-                PayrollCount = g.Count(),
-                TotalBaseSalary = g.Sum(p => p.BaseSalary),
-                TotalAllowance = g.Sum(p => p.TotalAllowance),
-                TotalProjectAllowance = g.Sum(p => p.TotalProjectAllowance),
-                TotalPayCut = g.Sum(p => p.TotalPayCut),
-                TotalGrossSalary = g.Sum(p => p.GrossSalary),
-                TotalNetSalary = g.Sum(p => p.NetSalary)
-            })
+            .Select(group => CreateQuarterStatistics(year, group))
             .ToList();
     }
 
@@ -153,41 +156,68 @@ public class PayrollStatisticsService
         if (quarter.HasValue)
             ValidateQuarter(quarter.Value);
 
-        var payrolls = await _context.Payrolls
+        List<QuarterlyPayrollRow> payrolls = await _context.Payrolls
             .AsNoTracking()
             .Where(p => p.EmployeeID == employeeID && p.PayrollPeriod!.Year == year)
             .Where(p => !quarter.HasValue ||
                 (p.PayrollPeriod!.Month - 1) / 3 + 1 == quarter.Value)
-            .Select(p => new
+            .Select(p => new QuarterlyPayrollRow
             {
-                p.EmployeeID,
-                p.PayrollPeriod!.Month,
-                p.BaseSalary,
-                p.TotalAllowance,
-                p.TotalProjectAllowance,
-                p.TotalPayCut,
-                p.GrossSalary,
-                p.NetSalary
+                EmployeeID = p.EmployeeID,
+                Month = p.PayrollPeriod!.Month,
+                BaseSalary = p.BaseSalary,
+                TotalAllowance = p.TotalAllowance,
+                TotalProjectAllowance = p.TotalProjectAllowance,
+                TotalPayCut = p.TotalPayCut,
+                GrossSalary = p.GrossSalary,
+                NetSalary = p.NetSalary
             })
             .ToListAsync(cancellationToken);
 
         return payrolls
             .GroupBy(p => (p.Month - 1) / 3 + 1)
             .OrderBy(g => g.Key)
-            .Select(g => new EmployeeQuarterSalaryStatisticsResponse
-            {
-                EmployeeID = employeeID,
-                Year = year,
-                Quarter = g.Key,
-                PayrollCount = g.Count(),
-                TotalBaseSalary = g.Sum(p => p.BaseSalary),
-                TotalAllowance = g.Sum(p => p.TotalAllowance),
-                TotalProjectAllowance = g.Sum(p => p.TotalProjectAllowance),
-                TotalPayCut = g.Sum(p => p.TotalPayCut),
-                TotalGrossSalary = g.Sum(p => p.GrossSalary),
-                TotalNetSalary = g.Sum(p => p.NetSalary)
-            })
+            .Select(group => CreateEmployeeQuarterStatistics(employeeID, year, group))
             .ToList();
+    }
+
+    private static PayrollQuarterSalaryStatisticsResponse CreateQuarterStatistics(
+        int year,
+        IGrouping<int, QuarterlyPayrollRow> payrollGroup)
+    {
+        return new PayrollQuarterSalaryStatisticsResponse
+        {
+            Year = year,
+            Quarter = payrollGroup.Key,
+            EmployeeCount = payrollGroup.Select(payroll => payroll.EmployeeID).Distinct().Count(),
+            PayrollCount = payrollGroup.Count(),
+            TotalBaseSalary = payrollGroup.Sum(payroll => payroll.BaseSalary),
+            TotalAllowance = payrollGroup.Sum(payroll => payroll.TotalAllowance),
+            TotalProjectAllowance = payrollGroup.Sum(payroll => payroll.TotalProjectAllowance),
+            TotalPayCut = payrollGroup.Sum(payroll => payroll.TotalPayCut),
+            TotalGrossSalary = payrollGroup.Sum(payroll => payroll.GrossSalary),
+            TotalNetSalary = payrollGroup.Sum(payroll => payroll.NetSalary)
+        };
+    }
+
+    private static EmployeeQuarterSalaryStatisticsResponse CreateEmployeeQuarterStatistics(
+        Guid employeeID,
+        int year,
+        IGrouping<int, QuarterlyPayrollRow> payrollGroup)
+    {
+        return new EmployeeQuarterSalaryStatisticsResponse
+        {
+            EmployeeID = employeeID,
+            Year = year,
+            Quarter = payrollGroup.Key,
+            PayrollCount = payrollGroup.Count(),
+            TotalBaseSalary = payrollGroup.Sum(payroll => payroll.BaseSalary),
+            TotalAllowance = payrollGroup.Sum(payroll => payroll.TotalAllowance),
+            TotalProjectAllowance = payrollGroup.Sum(payroll => payroll.TotalProjectAllowance),
+            TotalPayCut = payrollGroup.Sum(payroll => payroll.TotalPayCut),
+            TotalGrossSalary = payrollGroup.Sum(payroll => payroll.GrossSalary),
+            TotalNetSalary = payrollGroup.Sum(payroll => payroll.NetSalary)
+        };
     }
 
     public Task<List<PayrollQuarterSalaryStatisticsResponse>> GetSalaryStatisticsByQuarterAsync(
@@ -265,6 +295,25 @@ public class PayrollStatisticsService
             throw new ArgumentOutOfRangeException(nameof(quarter), "Quarter must be between 1 and 4.");
     }
 
+}
+
+internal class PayrollPeriodStatisticsPeriod
+{
+    public Guid PayrollPeriodID { get; set; }
+    public int Year { get; set; }
+    public int Month { get; set; }
+}
+
+internal class QuarterlyPayrollRow
+{
+    public Guid EmployeeID { get; set; }
+    public int Month { get; set; }
+    public decimal BaseSalary { get; set; }
+    public decimal TotalAllowance { get; set; }
+    public decimal TotalProjectAllowance { get; set; }
+    public decimal TotalPayCut { get; set; }
+    public decimal GrossSalary { get; set; }
+    public decimal NetSalary { get; set; }
 }
 
 public class PeriodPayrollRow
