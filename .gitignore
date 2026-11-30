@@ -26,3 +26,5 @@ publish/
 run.ps1
 
 **/Test
+
+src\Payroll\Payroll.Application\Services\Test.cs
