@@ -29,7 +29,7 @@ public class PayrollDataService : IPayrollDataService
             .Include(t => t.ProjectMember)
                 .ThenInclude(pm => pm.HourlyRates)
             .Where(t =>
-                t.Status == "Approved" &&
+                t.Status.ToUpper() == "APPROVED" &&
                 t.WorkDate >= fromUtc &&
                 t.WorkDate < toExclusiveUtc);
 

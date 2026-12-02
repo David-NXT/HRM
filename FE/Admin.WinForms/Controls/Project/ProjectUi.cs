@@ -152,7 +152,7 @@ internal static class ProjectUi
         "hoàn thành" or "done" => "Completed",
         "chưa bắt đầu" => "Not Started",
         "chờ duyệt" or "submitted" => "Pending",
-        "đã duyệt" => "Approved",
+        "approved" or "đã duyệt" => "Approved",
         "từ chối" => "Rejected",
         "lập kế hoạch" => "Planning",
         "tạm dừng" => "On Hold",

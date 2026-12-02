@@ -59,7 +59,7 @@ public class TimesheetService : ITimesheetService
 
         if (!string.IsNullOrWhiteSpace(status))
         {
-            query = query.Where(t => t.Status == status);
+            query = query.Where(t => t.Status.ToUpper() == status.ToUpper());
         }
 
         return await query
@@ -301,7 +301,7 @@ public async Task<bool> UpdateTimesheetAsync(
         if (timesheet == null)
             return false;
 
-        if (timesheet.Status == "Approved")
+        if (string.Equals(timesheet.Status, "Approved", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException(
                 "Cannot delete an approved timesheet.");
 

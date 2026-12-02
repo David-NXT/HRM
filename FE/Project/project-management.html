@@ -1057,7 +1057,14 @@
       <section class="lookup-modal">
         <div class="modal-header">
           <h2 id="employee-lookup-title">Chọn nhân viên</h2>
-          <button class="close" type="button" aria-label="Đóng" id="close-employee-lookup">×</button>
+          <button
+            class="close"
+            type="button"
+            aria-label="Đóng"
+            id="close-employee-lookup"
+          >
+            ×
+          </button>
         </div>
         <input
           class="lookup-search"
@@ -1069,14 +1076,21 @@
         <div class="lookup-table-wrap">
           <table class="lookup-table">
             <thead>
-              <tr><th>NHÂN VIÊN</th><th>MÃ NHÂN VIÊN</th><th>ID NHÂN VIÊN</th><th></th></tr>
+              <tr>
+                <th>NHÂN VIÊN</th>
+                <th>MÃ NHÂN VIÊN</th>
+                <th>ID NHÂN VIÊN</th>
+                <th></th>
+              </tr>
             </thead>
             <tbody id="employee-lookup-body"></tbody>
           </table>
         </div>
         <div class="lookup-footer">
           <span class="lookup-summary" id="employee-lookup-summary"></span>
-          <button class="button" type="button" id="cancel-employee-lookup">Đóng</button>
+          <button class="button" type="button" id="cancel-employee-lookup">
+            Đóng
+          </button>
         </div>
       </section>
     </div>
@@ -1195,12 +1209,9 @@
       }
       function statusClass(status) {
         if (
-          [
-            "Đang thực hiện",
-            "Đang làm",
-            "Đã duyệt",
-            "Đang tham gia",
-          ].includes(status)
+          ["Đang thực hiện", "Đang làm", "Đã duyệt", "Đang tham gia"].includes(
+            status,
+          )
         )
           return "active";
         if (["Lập kế hoạch", "Chờ duyệt", "Cao"].includes(status))
@@ -1347,19 +1358,14 @@
         setConnection("", "Đang kết nối API...");
         main.innerHTML = `${heading("Đang tải dữ liệu", "Đang đọc dữ liệu từ Project API...")}`;
         try {
-          const [
-            projectData,
-            taskData,
-            memberData,
-            roleData,
-            timesheetData,
-          ] = await Promise.all([
-            apiRequest("/api/Projects"),
-            apiRequest("/api/Tasks"),
-            apiRequest("/api/ProjectMembers"),
-            apiRequest("/api/ProjectRoles"),
-            apiRequest("/api/Timesheets"),
-          ]);
+          const [projectData, taskData, memberData, roleData, timesheetData] =
+            await Promise.all([
+              apiRequest("/api/Projects"),
+              apiRequest("/api/Tasks"),
+              apiRequest("/api/ProjectMembers"),
+              apiRequest("/api/ProjectRoles"),
+              apiRequest("/api/Timesheets"),
+            ]);
           if (
             !Array.isArray(projectData) ||
             !Array.isArray(taskData) ||
@@ -1375,11 +1381,7 @@
             ...projectData.map(normalizeProject),
           );
           tasks.splice(0, tasks.length, ...taskData.map(normalizeTask));
-          members.splice(
-            0,
-            members.length,
-            ...memberData.map(normalizeMember),
-          );
+          members.splice(0, members.length, ...memberData.map(normalizeMember));
           projectRoles.splice(
             0,
             projectRoles.length,
@@ -1516,7 +1518,10 @@
               const page = await apiRequest(
                 `/api/employees?page=${pageNumber}&pageSize=100`,
               );
-              if (!Array.isArray(page?.items) || !Number.isFinite(Number(page.total))) {
+              if (
+                !Array.isArray(page?.items) ||
+                !Number.isFinite(Number(page.total))
+              ) {
                 throw new Error(
                   "HR API trả về danh bạ nhân viên không đúng định dạng.",
                 );
@@ -1552,8 +1557,7 @@
           )
           .join("");
         const activeMembers = members.filter(
-          (member) =>
-            String(member.apiStatus).toLowerCase() === "active",
+          (member) => String(member.apiStatus).toLowerCase() === "active",
         ).length;
         main.innerHTML = `${heading("Thành viên dự án", "Xem và cập nhật thành viên, vai trò và thời gian tham gia.", '<button class="button primary" id="member-add">＋ &nbsp; Thêm thành viên</button>')}
         <section class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="metric"><div class="metric-top">Tổng thành viên <span class="metric-symbol">♙</span></div><div class="metric-value">${members.length}</div><div class="metric-note">Trên tất cả dự án</div></div><div class="metric"><div class="metric-top">Đang tham gia <span class="metric-symbol">✓</span></div><div class="metric-value">${activeMembers}</div><div class="metric-note">Trạng thái Active</div></div></section>
@@ -1595,9 +1599,7 @@
             if (activePage === "members") updateTable();
           })
           .catch((error) => {
-            const message = document.getElementById(
-              "member-directory-message",
-            );
+            const message = document.getElementById("member-directory-message");
             if (activePage === "members" && message) {
               message.className = "connection-banner error";
               message.textContent = `${error.message} Danh sách vẫn hiển thị bằng ID nhân viên.`;
@@ -1868,8 +1870,7 @@
             visibleRows
               .filter((sheet) => sheet.status === "Chờ duyệt")
               .forEach((sheet) => {
-                if (event.target.checked)
-                  selectedTimesheetIds.add(sheet.id);
+                if (event.target.checked) selectedTimesheetIds.add(sheet.id);
                 else selectedTimesheetIds.delete(sheet.id);
               });
             document.getElementById("sheets-body").innerHTML =
@@ -1881,8 +1882,7 @@
           .addEventListener("change", (event) => {
             const checkbox = event.target.closest("[data-sheet-select]");
             if (!checkbox) return;
-            if (checkbox.checked)
-              selectedTimesheetIds.add(checkbox.dataset.id);
+            if (checkbox.checked) selectedTimesheetIds.add(checkbox.dataset.id);
             else selectedTimesheetIds.delete(checkbox.dataset.id);
             syncSelection();
           });
@@ -1923,10 +1923,7 @@
           showToast("Bạn chỉ có thể duyệt tối đa 100 timesheet mỗi lần.", true);
           return;
         }
-        if (
-          !confirm(`Duyệt ${timesheetIds.length} timesheet đã chọn?`)
-        )
-          return;
+        if (!confirm(`Duyệt ${timesheetIds.length} timesheet đã chọn?`)) return;
         const approverId = await chooseApproverFromDirectory();
         if (!approverId) return;
         const button = document.getElementById("sheet-bulk-approve");
@@ -2239,7 +2236,8 @@
           filtered.length
             ? filtered
                 .map(
-                  (employee) => `<tr><td>${escapeHtml(employee.name || "—")}</td><td>${escapeHtml(employee.code || "—")}</td><td>${escapeHtml(employee.id)}</td><td><button class="button small" type="button" data-pick-employee="${escapeHtml(employee.id)}">Chọn</button></td></tr>`,
+                  (employee) =>
+                    `<tr><td>${escapeHtml(employee.name || "—")}</td><td>${escapeHtml(employee.code || "—")}</td><td>${escapeHtml(employee.id)}</td><td><button class="button small" type="button" data-pick-employee="${escapeHtml(employee.id)}">Chọn</button></td></tr>`,
                 )
                 .join("")
             : '<tr><td class="empty" colspan="4">Không tìm thấy nhân viên phù hợp.</td></tr>';
@@ -2264,9 +2262,7 @@
             id,
             code: employee.code,
             name: employee.name,
-          })).sort((left, right) =>
-            left.name.localeCompare(right.name, "vi"),
-          );
+          })).sort((left, right) => left.name.localeCompare(right.name, "vi"));
           const searchInput = document.getElementById("employee-lookup-search");
           searchInput.value = "";
           renderEmployeeLookup();
@@ -2282,7 +2278,9 @@
         );
       }
       function closeEmployeePicker() {
-        document.getElementById("employee-lookup-modal").classList.remove("open");
+        document
+          .getElementById("employee-lookup-modal")
+          .classList.remove("open");
         const resolve = employeeLookupResolve;
         employeeLookupResolve = null;
         if (resolve) resolve(null);
@@ -2544,8 +2542,7 @@
         const updateRoleCoefficient = () => {
           const existingRole = projectRoles.some(
             (role) =>
-              role.name.toLowerCase() ===
-              roleInput.value.trim().toLowerCase(),
+              role.name.toLowerCase() === roleInput.value.trim().toLowerCase(),
           );
           coefficientInput.closest(".field").style.display = existingRole
             ? "none"
@@ -2584,8 +2581,7 @@
               leaveDate.value = selectedProject.endDate;
             }
           });
-        const memberProjectSelect =
-          document.getElementById("memberProjectId");
+        const memberProjectSelect = document.getElementById("memberProjectId");
         const initialProject = projects.find(
           (project) => project.id === memberProjectSelect.value,
         );
@@ -2688,15 +2684,10 @@
             const employeeId = await resolveEmployeeId(
               String(values.employeeIdentifier || "").trim(),
             );
-            const hourlyRateText = String(
-              values.memberHourlyRate || "",
-            ).trim();
+            const hourlyRateText = String(values.memberHourlyRate || "").trim();
             const hourlyRate =
               hourlyRateText === "" ? null : Number(hourlyRateText);
-            if (
-              hourlyRate === null &&
-              !editingItem
-            ) {
+            if (hourlyRate === null && !editingItem) {
               throw new Error("Vui lòng nhập hourly rate cho thành viên.");
             }
             if (
@@ -2708,10 +2699,8 @@
             if (
               editingItem &&
               hourlyRate !== null &&
-              (values.memberHourlyRateEffectiveFrom <
-                values.memberJoinDate ||
-                values.memberHourlyRateEffectiveFrom >
-                  values.memberLeaveDate)
+              (values.memberHourlyRateEffectiveFrom < values.memberJoinDate ||
+                values.memberHourlyRateEffectiveFrom > values.memberLeaveDate)
             ) {
               throw new Error(
                 "Ngày áp dụng hourly rate phải nằm trong thời gian tham gia dự án.",
@@ -2720,8 +2709,7 @@
             const payload = {
               projectId: values.memberProjectId,
               employeeId,
-              projectRoleId:
-                role?.id || "00000000-0000-0000-0000-000000000000",
+              projectRoleId: role?.id || "00000000-0000-0000-0000-000000000000",
               projectRoleName: roleName,
               newRoleCoefficient: role ? null : coefficient,
               joinDate: `${values.memberJoinDate}T00:00:00`,
