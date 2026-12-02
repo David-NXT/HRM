@@ -34,7 +34,7 @@ public sealed class OrgStructureService
     {
         var values = Normalize(request.Code, request.Name, request.Description);
         await ValidateDepartmentCodeAsync(values.Code, null, cancellationToken);
-        await ValidateParentAsync(request.ParentDepartmentId, null, cancellationToken);
+        var parent = await ValidateParentAsync(request.ParentDepartmentId, null, cancellationToken);
 
         var now = DateTime.UtcNow;
         var department = new Department
@@ -42,11 +42,11 @@ public sealed class OrgStructureService
             Code = values.Code,
             Name = values.Name,
             Description = values.Description,
-            ParentDepartmentId = request.ParentDepartmentId,
             Status = OrgStatuses.Active,
             CreatedAt = now,
             UpdatedAt = now
         };
+        department.ChangeParent(parent);
         var entity = department;
         await AddDepartmentAsync(entity, cancellationToken);
         return ToDto(entity);
@@ -57,13 +57,12 @@ public sealed class OrgStructureService
         var department = await _repository.GetDepartmentAsync(id, cancellationToken)
             ?? throw new HrException(404, "DepartmentNotFound", "Không tìm thấy phòng ban.");
         var values = Normalize(request.Code, request.Name, request.Description);
-        await ValidateDepartmentCodeAsync(values.Code, id, cancellationToken);
-        await ValidateParentAsync(request.ParentDepartmentId, id, cancellationToken);
+        if (values.Code != department.Code)
+            throw new HrException(400, "DepartmentCodeImmutable", "Mã phòng ban được giữ nguyên sau khi tạo.");
+        var parent = await ValidateParentAsync(request.ParentDepartmentId, id, cancellationToken);
 
-        department.Code = values.Code;
-        department.Name = values.Name;
-        department.Description = values.Description;
-        department.ParentDepartmentId = request.ParentDepartmentId;
+        department.UpdateInfo(values.Name, values.Description);
+        department.ChangeParent(parent);
         department.UpdatedAt = DateTime.UtcNow;
         await _repository.SaveChangesAsync(cancellationToken);
         return ToDto(department);
@@ -80,16 +79,17 @@ public sealed class OrgStructureService
 
         var all = await _repository.ListDepartmentsAsync(cancellationToken);
         var descendants = GetDescendantIds(id, all);
-        if (await _repository.DepartmentHasActiveChildrenAsync(id, cancellationToken)
+        var hasActiveReferences = await _repository.DepartmentHasActiveChildrenAsync(id, cancellationToken)
             || await _repository.HasActiveEmployeesInDepartmentsAsync(descendants, cancellationToken)
             || await _repository.HasOpenWorkHistoryInDepartmentsAsync(descendants, cancellationToken)
             || await _repository.HasCurrentWorkHistoryInDepartmentsAsync(
-                descendants, DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken))
+                descendants, DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken);
+        if (!department.CanDeactivate(hasActiveReferences))
         {
             throw new HrException(409, "DepartmentInUse", "Không thể ngừng hoạt động phòng ban đang có nhân viên hoặc đơn vị cấp dưới đang hoạt động.");
         }
 
-        department.Status = OrgStatuses.Inactive;
+        department.Deactivate();
         department.UpdatedAt = DateTime.UtcNow;
         await _repository.SaveChangesAsync(cancellationToken);
         return ToDto(department);
@@ -122,13 +122,14 @@ public sealed class OrgStructureService
             ?? throw new HrException(404, "PositionNotFound", "Không tìm thấy chức vụ.");
         var values = Normalize(request.Code, request.Name, request.Description);
         var seniorityLevel = NormalizeSeniorityLevel(request.SeniorityLevel);
-        await ValidatePositionCodeAsync(values.Code, id, cancellationToken);
         if (position.Code == PositionCodes.DefaultStaff
             && (values.Code != PositionCodes.DefaultStaff || seniorityLevel != PositionSeniorityLevels.Staff))
         {
             throw new HrException(409, "DefaultStaffPositionProtected",
                 "Chức vụ Nhân viên mặc định phải giữ mã SYS_STAFF và cấp STAFF.");
         }
+        if (values.Code != position.Code)
+            throw new HrException(400, "PositionCodeImmutable", "Mã chức vụ được giữ nguyên sau khi tạo.");
         if (seniorityLevel != PositionSeniorityLevels.Staff
             && await _repository.HasPartTimeAssignmentsInPositionAsync(id, cancellationToken))
         {
@@ -141,9 +142,7 @@ public sealed class OrgStructureService
             throw new HrException(409, "DepartmentDirectorAlreadyAssigned",
                 "Có phòng ban đang có nhiều hơn một nhân viên ở cấp Giám đốc. Hãy xử lý phân công hiện tại trước.");
         }
-        position.Code = values.Code;
-        position.Name = values.Name;
-        position.Description = values.Description;
+        position.UpdateInfo(values.Name, values.Description);
         position.SeniorityLevel = seniorityLevel;
         position.UpdatedAt = DateTime.UtcNow;
         await _repository.UpdateOpenWorkHistoryDirectorFlagsAsync(
@@ -165,15 +164,16 @@ public sealed class OrgStructureService
         {
             return ToDto(position);
         }
-        if (await _repository.HasActiveEmployeesInPositionAsync(id, cancellationToken)
+        var hasActiveReferences = await _repository.HasActiveEmployeesInPositionAsync(id, cancellationToken)
             || await _repository.HasOpenWorkHistoryInPositionAsync(id, cancellationToken)
             || await _repository.HasCurrentWorkHistoryInPositionAsync(
-                id, DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken))
+                id, DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken);
+        if (!position.CanDeactivate(hasActiveReferences))
         {
             throw new HrException(409, "PositionInUse", "Không thể ngừng hoạt động chức vụ đang có nhân viên đảm nhiệm.");
         }
 
-        position.Status = OrgStatuses.Inactive;
+        position.Deactivate();
         position.UpdatedAt = DateTime.UtcNow;
         await _repository.SaveChangesAsync(cancellationToken);
         return ToDto(position);
@@ -212,11 +212,11 @@ public sealed class OrgStructureService
         return normalized;
     }
 
-    private async Task ValidateParentAsync(Guid? parentId, Guid? departmentId, CancellationToken cancellationToken)
+    private async Task<Department?> ValidateParentAsync(Guid? parentId, Guid? departmentId, CancellationToken cancellationToken)
     {
         if (!parentId.HasValue)
         {
-            return;
+            return null;
         }
         if (parentId == departmentId)
         {
@@ -235,6 +235,7 @@ public sealed class OrgStructureService
                 throw new HrException(422, "InvalidDepartmentTree", "Không thể chuyển phòng ban vào bên dưới đơn vị cấp dưới của chính nó.");
             }
         }
+        return parent;
     }
 
     private static HashSet<Guid> GetDescendantIds(Guid departmentId, IReadOnlyList<Department> departments)

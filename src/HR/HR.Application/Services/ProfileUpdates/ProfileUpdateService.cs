@@ -3,6 +3,7 @@ using HR.Application.DTOs.ProfileUpdates;
 using HR.Application.Interfaces.Repositories;
 using HR.Application.Interfaces.Services;
 using HR.Application.Interfaces.Storage;
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using HR.Domain.Constants;
@@ -14,6 +15,7 @@ public sealed class ProfileUpdateService
 {
     private const int MaxAttachmentsPerRequest = 5;
     private const int MaxChangesJsonLength = 32_000;
+    private static readonly string[] AllowedEvidenceTypes = ["application/pdf", "image/jpeg", "image/png"];
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -51,9 +53,11 @@ public sealed class ProfileUpdateService
     {
         var employee = await EnsureActiveEmployeeAsync(employeeId, cancellationToken);
         EnsureEmployeeVersion(employee, expectedEmployeeVersion);
-        _employeeService.ValidatePersonalInfoUpdate(changes);
+        changes = _employeeService.NormalizePersonalInfoUpdate(changes);
         ValidateChangesSize(changes);
         ValidateAttachmentCount(uploads.Count);
+        var items = BuildItems(employee, changes);
+        EnsureHasChanges(submit, items);
         var savedFiles = await SaveEvidenceAsync(uploads, cancellationToken);
         try
         {
@@ -63,12 +67,13 @@ public sealed class ProfileUpdateService
                 EmployeeId = employeeId,
                 BaseEmployeeVersion = employee.Version,
                 ChangesJson = JsonSerializer.Serialize(changes, JsonOptions),
-                Status = submit ? ProfileUpdateStatuses.Pending : ProfileUpdateStatuses.Draft,
-                SubmittedAt = submit ? now : null,
                 CreatedAt = now,
                 UpdatedAt = now,
+                Items = items,
                 Attachments = savedFiles.Select(ToEntity).ToList()
             };
+            request.RecordCreation();
+            if (submit) request.Submit();
             await _requests.AddRequestAsync(request, cancellationToken);
             await _requests.SaveChangesAsync(cancellationToken);
             return ToDto(request);
@@ -100,24 +105,26 @@ public sealed class ProfileUpdateService
         EnsureRequestVersion(request, expectedRequestVersion);
         var employee = await EnsureActiveEmployeeAsync(employeeId, cancellationToken);
         EnsureEmployeeVersion(employee, expectedEmployeeVersion);
-        _employeeService.ValidatePersonalInfoUpdate(changes);
+        changes = _employeeService.NormalizePersonalInfoUpdate(changes);
         ValidateChangesSize(changes);
         ValidateAttachmentCount(request.Attachments.Count + uploads.Count);
+        var items = BuildItems(employee, changes);
+        EnsureHasChanges(submit, items);
         var savedFiles = await SaveEvidenceAsync(uploads, cancellationToken);
         try
         {
             var now = DateTime.UtcNow;
             request.ChangesJson = JsonSerializer.Serialize(changes, JsonOptions);
             request.BaseEmployeeVersion = employee.Version;
-            request.Status = submit
-                ? ProfileUpdateStatuses.Pending
-                : request.Status == ProfileUpdateStatuses.NeedInfo ? ProfileUpdateStatuses.NeedInfo : ProfileUpdateStatuses.Draft;
-            request.ReviewReason = null;
-            request.SubmittedAt = submit ? now : request.SubmittedAt;
             request.UpdatedAt = now;
+            SynchronizeItems(request, items);
+            if (submit) request.Submit();
             foreach (var saved in savedFiles)
             {
-                request.Attachments.Add(ToEntity(saved));
+                var attachment = ToEntity(saved);
+                attachment.ProfileUpdateRequestId = request.ProfileUpdateRequestId;
+                request.Attachments.Add(attachment);
+                await _requests.AddAttachmentAsync(attachment, cancellationToken);
             }
             await _requests.SaveChangesAsync(cancellationToken);
             return ToDto(request);
@@ -137,8 +144,7 @@ public sealed class ProfileUpdateService
         {
             throw new HrException(409, "InvalidRequestState", "Chỉ có thể hủy bản nháp hoặc yêu cầu đang chờ xử lý.");
         }
-        request.Status = ProfileUpdateStatuses.Cancelled;
-        request.UpdatedAt = DateTime.UtcNow;
+        request.Cancel();
         await _requests.SaveChangesAsync(cancellationToken);
         return ToDto(request);
     }
@@ -146,7 +152,7 @@ public sealed class ProfileUpdateService
     public async Task<IReadOnlyList<ProfileUpdateRequestDto>> ListOwnedAsync(Guid employeeId, CancellationToken cancellationToken)
     {
         var requests = await _requests.ListOwnedRequestsAsync(employeeId, cancellationToken);
-        return requests.Select(ToDto).ToArray();
+        return requests.Select(request => ToDto(request, includeAudit: false)).ToArray();
     }
 
     // Trống mặc định hàng đợi PENDING; lựa chọn ALL chủ động bỏ lọc trạng thái để HR xem toàn bộ yêu cầu.
@@ -154,6 +160,7 @@ public sealed class ProfileUpdateService
     {
         var normalizedStatus = string.IsNullOrWhiteSpace(status) ? ProfileUpdateStatuses.Pending
             : status.Trim().Equals("ALL", StringComparison.OrdinalIgnoreCase) ? null : status.Trim().ToUpperInvariant();
+        if (normalizedStatus == "NEED_INFO") normalizedStatus = ProfileUpdateStatuses.NeedInfo;
         if (normalizedStatus is not (null or ProfileUpdateStatuses.Draft or ProfileUpdateStatuses.Pending
             or ProfileUpdateStatuses.NeedInfo or ProfileUpdateStatuses.Approved
             or ProfileUpdateStatuses.Rejected or ProfileUpdateStatuses.Cancelled))
@@ -161,7 +168,7 @@ public sealed class ProfileUpdateService
             throw new HrException(400, "ValidationError", "Trạng thái yêu cầu không hợp lệ.");
         }
         var requests = await _requests.ListForReviewAsync(normalizedStatus, cancellationToken);
-        return requests.Select(ToDto).ToArray();
+        return requests.Select(request => ToDto(request, includeAudit: false)).ToArray();
     }
 
     public async Task<ProfileUpdateRequestDto> GetForReviewAsync(Guid requestId, CancellationToken cancellationToken)
@@ -199,6 +206,12 @@ public sealed class ProfileUpdateService
             throw new HrException(400, "ValidationError", "Cần ghi lý do từ chối hoặc thông tin cần bổ sung.");
         }
 
+        if (decision.ProcessorId is not { } processorId || processorId == Guid.Empty)
+            throw new HrException(400, "ReviewerRequired", "Cần định danh hồ sơ HR thực hiện xử lý.");
+        var processor = await _employees.GetReadOnlyByIdAsync(processorId, cancellationToken);
+        if (processor?.Status != EmployeeStatuses.Active || processorId == request.EmployeeId)
+            throw new HrException(403, "InvalidReviewer", "Người xử lý phải là nhân viên đang hoạt động và khác người gửi yêu cầu.");
+
         var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken)
             ?? throw new HrException(404, "EmployeeNotFound", "Không tìm thấy hồ sơ nhân viên.");
         if (action == "APPROVE")
@@ -210,21 +223,18 @@ public sealed class ProfileUpdateService
             EnsureEmployeeVersion(employee, request.BaseEmployeeVersion);
             var changes = DeserializeChanges(request.ChangesJson);
             _employeeService.ApplyPersonalInfoUpdate(employee, changes);
-            request.Status = ProfileUpdateStatuses.Approved;
+            request.Approve(processorId, reason);
         }
         else if (action == "REJECT")
         {
-            request.Status = ProfileUpdateStatuses.Rejected;
+            request.Reject(processorId, reason!);
         }
         else
         {
-            request.Status = ProfileUpdateStatuses.NeedInfo;
+            request.RequestMoreInfo(processorId, reason!);
         }
 
-        var now = DateTime.UtcNow;
-        request.ReviewReason = reason;
-        request.ReviewedAt = now;
-        request.UpdatedAt = now;
+        var now = request.ReviewedAt!.Value;
         var notificationMessage = action == "APPROVE" ? "Yêu cầu cập nhật hồ sơ của bạn đã được chấp thuận."
             : action == "REJECT" ? $"Yêu cầu cập nhật hồ sơ bị từ chối: {reason}"
             : $"Vui lòng bổ sung thông tin hoặc minh chứng: {reason}";
@@ -280,6 +290,8 @@ public sealed class ProfileUpdateService
     {
         var attachment = request.Attachments.FirstOrDefault(item => item.ProfileUpdateAttachmentId == attachmentId)
             ?? throw new HrException(404, "EvidenceNotFound", "Không tìm thấy file minh chứng.");
+        if (!attachment.HasAllowedType(AllowedEvidenceTypes) || !attachment.IsWithinSizeLimit(10 * 1024 * 1024))
+            throw new HrException(422, "InvalidStoredEvidence", "Thông tin file minh chứng đã lưu không hợp lệ.");
         return await _evidenceStore.OpenReadAsync(attachment.StorageKey, attachment.OriginalFileName,
             attachment.ContentType, cancellationToken);
     }
@@ -345,6 +357,52 @@ public sealed class ProfileUpdateService
         }
     }
 
+    // Chụp giá trị cũ và đề xuất đã chuẩn hóa cho từng trường thực sự thay đổi.
+    private static List<ProfileUpdateItem> BuildItems(Employee employee, UpdateEmployeeRequest changes)
+    {
+        (string Field, string? Old, string? New)[] fields =
+        [
+            (nameof(Employee.FullName), employee.FullName, changes.FullName),
+            (nameof(Employee.DateOfBirth), employee.DateOfBirth.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                changes.DateOfBirth.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+            (nameof(Employee.Gender), employee.Gender, changes.Gender),
+            (nameof(Employee.Email), employee.Email, changes.Email),
+            (nameof(Employee.Phone), employee.Phone, changes.Phone),
+            (nameof(Employee.CitizenId), employee.CitizenId, changes.CitizenId),
+            (nameof(Employee.Address), employee.Address, changes.Address)
+        ];
+        var items = new List<ProfileUpdateItem>();
+        foreach (var (field, oldValue, newValue) in fields)
+        {
+            var item = new ProfileUpdateItem { FieldName = field, OldValue = oldValue };
+            item.ChangeNewValue(newValue);
+            if (item.IsAllowedField() && item.HasChanged()) items.Add(item);
+        }
+        return items;
+    }
+
+    private static void EnsureHasChanges(bool submit, IReadOnlyCollection<ProfileUpdateItem> items)
+    {
+        if (submit && items.Count == 0)
+            throw new HrException(400, "NoProfileChanges", "Cần thay đổi ít nhất một trường thông tin trước khi gửi.");
+    }
+
+    private static void SynchronizeItems(ProfileUpdateRequest request, List<ProfileUpdateItem> items)
+    {
+        var fields = items.Select(item => item.FieldName).ToHashSet(StringComparer.Ordinal);
+        request.Items.RemoveAll(item => !fields.Contains(item.FieldName));
+        foreach (var item in items)
+        {
+            var current = request.Items.FirstOrDefault(existing => existing.FieldName == item.FieldName);
+            if (current is null) request.Items.Add(item);
+            else
+            {
+                current.OldValue = item.OldValue;
+                current.ChangeNewValue(item.NewValue);
+            }
+        }
+    }
+
     private static UpdateEmployeeRequest DeserializeChanges(string json)
     {
         try
@@ -386,11 +444,17 @@ public sealed class ProfileUpdateService
     }
 
     // Công khai version yêu cầu và version hồ sơ gốc để FE gửi lại khi lưu hoặc duyệt.
-    private static ProfileUpdateRequestDto ToDto(ProfileUpdateRequest request) =>
+    private static ProfileUpdateRequestDto ToDto(ProfileUpdateRequest request, bool includeAudit = true) =>
         new(request.ProfileUpdateRequestId, request.EmployeeId, DeserializeChanges(request.ChangesJson),
             request.Status, request.ReviewReason, request.SubmittedAt, request.ReviewedAt,
             request.CreatedAt, request.UpdatedAt,
             request.Attachments.Select(attachment => new ProfileUpdateAttachmentDto(
                 attachment.ProfileUpdateAttachmentId, attachment.OriginalFileName,
-                attachment.ContentType, attachment.Length, attachment.UploadedAt)).ToArray(), request.Version, request.BaseEmployeeVersion);
+                attachment.ContentType, attachment.Length, attachment.UploadedAt)).ToArray(),
+            request.Version, request.BaseEmployeeVersion, request.ProcessorId,
+            includeAudit ? request.Items.OrderBy(item => item.FieldName)
+                .Select(item => new ProfileUpdateItemDto(item.FieldName, item.OldValue, item.NewValue)).ToArray() : null,
+            includeAudit ? request.History.OrderBy(item => item.ChangedAt).ThenByDescending(item => item.IsInitialEntry())
+                .Select(item => new RequestHistoryDto(item.ActorId, item.FromStatus, item.ToStatus,
+                    item.Note, item.ChangedAt)).ToArray() : null);
 }

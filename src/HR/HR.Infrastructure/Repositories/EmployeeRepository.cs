@@ -137,7 +137,10 @@ public sealed class EmployeeRepository : IEmployeeRepository
     public async Task<bool> HasRelatedRecordsAsync(Guid employeeId, CancellationToken cancellationToken) =>
         await _db.WorkHistories.AnyAsync(item => item.EmployeeId == employeeId, cancellationToken)
         || await _db.EmploymentContracts.AnyAsync(item => item.EmployeeId == employeeId, cancellationToken)
-        || await _db.ProfileUpdateRequests.AnyAsync(item => item.EmployeeId == employeeId, cancellationToken)
+        || await _db.ProfileUpdateRequests.AnyAsync(item => item.EmployeeId == employeeId || item.ProcessorId == employeeId, cancellationToken)
+        || await _db.RequestHistories.AnyAsync(item => item.ActorId == employeeId, cancellationToken)
+        || await _db.ManagerApprovals.AnyAsync(item => item.ManagerId == employeeId, cancellationToken)
+        || await _db.HrProcesses.AnyAsync(item => item.EmployeeId == employeeId, cancellationToken)
         || await _db.EmployeeNotifications.AnyAsync(item => item.EmployeeId == employeeId, cancellationToken)
         || await _db.OffboardingRecords.AnyAsync(item => item.EmployeeId == employeeId, cancellationToken);
 

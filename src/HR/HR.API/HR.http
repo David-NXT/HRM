@@ -90,7 +90,7 @@ Content-Type: application/json
 X-Role: {{HR_Role}}
 
 {
-  "status": "IN_PROGRESS",
+  "status": "PROCESSING",
   "expectedVersion": 1
 }
 

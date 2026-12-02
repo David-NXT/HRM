@@ -29,13 +29,15 @@ public sealed class LifecycleRepository(HrDbContext db, ILogger<LifecycleReposit
 
     public Task<OffboardingRecord?> GetOffboardingAsync(Guid id, CancellationToken cancellationToken) =>
         db.OffboardingRecords.Include(record => record.Employee).Include(record => record.Checklist)
+            .Include(record => record.Process).ThenInclude(process => process!.Approvals).AsSplitQuery()
             .FirstOrDefaultAsync(record => record.OffboardingRecordId == id, cancellationToken);
 
     public async Task<IReadOnlyList<OffboardingRecord>> ListOffboardingsAsync(
         Guid? employeeId, string? status, CancellationToken cancellationToken)
     {
         IQueryable<OffboardingRecord> query = db.OffboardingRecords.AsNoTracking()
-            .Include(record => record.Employee).Include(record => record.Checklist);
+            .Include(record => record.Employee).Include(record => record.Checklist)
+            .Include(record => record.Process).ThenInclude(process => process!.Approvals).AsSplitQuery();
         if (employeeId.HasValue)
         {
             query = query.Where(record => record.EmployeeId == employeeId.Value);
@@ -63,6 +65,29 @@ public sealed class LifecycleRepository(HrDbContext db, ILogger<LifecycleReposit
         }
         return db.OffboardingRecords.AddAsync(record, cancellationToken).AsTask();
     }
+
+    public Task AddProcessAsync(HrProcess process, CancellationToken cancellationToken) =>
+        db.HrProcesses.AddAsync(process, cancellationToken).AsTask();
+
+    public Task<HrProcess?> GetProcessAsync(Guid id, CancellationToken cancellationToken) =>
+        ProcessDetails(db.HrProcesses).FirstOrDefaultAsync(process => process.ProcessId == id, cancellationToken);
+
+    public async Task<IReadOnlyList<HrProcess>> ListProcessesAsync(string? processType, string? status,
+        CancellationToken cancellationToken)
+    {
+        var query = ProcessDetails(db.HrProcesses.AsNoTracking());
+        if (processType is not null) query = query.Where(process => process.ProcessType == processType);
+        if (status is not null) query = query.Where(process => process.Status == status);
+        return await query.OrderByDescending(process => process.CreatedAt).ThenByDescending(process => process.ProcessId)
+            .ToArrayAsync(cancellationToken);
+    }
+
+    private static IQueryable<HrProcess> ProcessDetails(IQueryable<HrProcess> query) => query
+        .Include(process => process.Employee)
+        .Include(process => process.Offboarding).ThenInclude(record => record!.Checklist)
+        .Include(process => process.Checklist)
+        .Include(process => process.Approvals)
+        .AsSplitQuery();
 
     public async Task SaveChangesInTransactionAsync(CancellationToken cancellationToken)
     {

@@ -13,5 +13,9 @@ public interface ILifecycleRepository
     Task<IReadOnlyList<OffboardingRecord>> ListOffboardingsAsync(Guid? employeeId, string? status, CancellationToken cancellationToken);
     Task AddOnboardingAsync(Employee employee, WorkHistory firstAssignment, CancellationToken cancellationToken);
     Task AddOffboardingAsync(OffboardingRecord record, CancellationToken cancellationToken);
+    Task AddProcessAsync(HrProcess process, CancellationToken cancellationToken);
+    Task<HrProcess?> GetProcessAsync(Guid id, CancellationToken cancellationToken);
+    Task<IReadOnlyList<HrProcess>> ListProcessesAsync(string? processType, string? status,
+        CancellationToken cancellationToken);
     Task SaveChangesInTransactionAsync(CancellationToken cancellationToken);
 }

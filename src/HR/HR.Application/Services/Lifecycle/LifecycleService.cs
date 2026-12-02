@@ -8,7 +8,7 @@ using HR.Application.Exceptions;
 using HR.Domain.Rules;
 namespace HR.Application.Services.Lifecycle;
 
-public sealed class LifecycleService(
+public sealed partial class LifecycleService(
     ILifecycleRepository lifecycle,
     IEmployeeRepository employees,
     IEmployeeService employeeService,
@@ -28,7 +28,23 @@ public sealed class LifecycleService(
                 item.CreatedAt, item.UpdatedAt, item.SeniorityLevel)).ToArray());
     }
 
+    // Tiếp nhận ngay từ màn Nhân viên khi quy trình không cần bàn giao hoặc Manager.
     public async Task<OnboardingResultDto> StartOnboardingAsync(StartOnboardingRequest request, CancellationToken cancellationToken)
+    {
+        var (employee, assignment) = await PrepareOnboardingAsync(request, cancellationToken);
+        var process = NewOnboardingProcess(request, requireManagerApproval: false);
+        await lifecycle.AddOnboardingAsync(employee, assignment, cancellationToken);
+        process.Employee = employee;
+        process.EmployeeId = employee.EmployeeId;
+        process.Complete(clock.GetUtcNow().UtcDateTime);
+        await lifecycle.AddProcessAsync(process, cancellationToken);
+        await lifecycle.SaveChangesInTransactionAsync(cancellationToken);
+        return ToOnboardingResult(employee, assignment);
+    }
+
+    // Chuẩn bị hồ sơ và công tác đầu tiên, dùng lại khi hoàn tất quy trình đã lưu.
+    private async Task<(Employee Employee, WorkHistory Assignment)> PrepareOnboardingAsync(
+        StartOnboardingRequest request, CancellationToken cancellationToken)
     {
         if (request.Employee is null)
         {
@@ -75,12 +91,12 @@ public sealed class LifecycleService(
             Notes = notes,
             CreatedAt = now
         };
-        await lifecycle.AddOnboardingAsync(employee, firstAssignment, cancellationToken);
-        await lifecycle.SaveChangesInTransactionAsync(cancellationToken);
-        return new OnboardingResultDto(employee.EmployeeId, employee.EmployeeCode,
-            employee.Status, firstAssignment.WorkHistoryId, firstAssignment.StartDate,
-            firstAssignment.DepartmentId, firstAssignment.PositionId, employee.EmploymentType);
+        return (employee, firstAssignment);
     }
+
+    private static OnboardingResultDto ToOnboardingResult(Employee employee, WorkHistory assignment) =>
+        new(employee.EmployeeId, employee.EmployeeCode, employee.Status, assignment.WorkHistoryId,
+            assignment.StartDate, assignment.DepartmentId, assignment.PositionId, employee.EmploymentType);
 
     private static void ValidateEmploymentTypePosition(Employee employee, Position position)
     {
@@ -132,6 +148,17 @@ public sealed class LifecycleService(
             CreatedAt = now,
             UpdatedAt = now
         };
+        record.Process = new HrProcess
+        {
+            ProcessType = HrProcess.OffboardingType,
+            EmployeeId = employee.EmployeeId,
+            Employee = employee,
+            OffboardingRecordId = record.OffboardingRecordId,
+            Offboarding = record,
+            RequireManagerApproval = request.RequireManagerApproval,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
         // Also participates in employee concurrency checks against resignation/assignment changes.
         employee.UpdatedAt = now;
         await lifecycle.AddOffboardingAsync(record, cancellationToken);
@@ -162,6 +189,11 @@ public sealed class LifecycleService(
         EnsureNotResigned(employee);
         await ValidateLastWorkingDateAsync(employee, request.LastWorkingDate, cancellationToken);
         var notes = NormalizeNote(request.Notes);
+        if ((record.LastWorkingDate != request.LastWorkingDate || record.Notes != notes) && record.Process is { } process)
+        {
+            process.InvalidateManagerApproval();
+            process.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+        }
         record.LastWorkingDate = request.LastWorkingDate;
         record.Notes = notes;
         record.UpdatedAt = clock.GetUtcNow().UtcDateTime;
@@ -178,8 +210,8 @@ public sealed class LifecycleService(
             ?? throw new HrException(404, "ChecklistItemNotFound", "Không tìm thấy hạng mục trong hồ sơ nghỉ việc này.");
         var note = NormalizeNote(request.CompletionNote);
         var now = clock.GetUtcNow().UtcDateTime;
-        item.IsCompleted = request.IsCompleted;
-        item.CompletedAt = request.IsCompleted ? item.CompletedAt ?? now : null;
+        if (request.IsCompleted) item.MarkCompleted(now);
+        else item.Reopen();
         item.CompletionNote = note;
         record.UpdatedAt = now;
         await lifecycle.SaveChangesInTransactionAsync(cancellationToken);
@@ -204,21 +236,25 @@ public sealed class LifecycleService(
         {
             throw new HrException(422, "ChecklistIncomplete", "Chưa hoàn thành hạng mục bắt buộc: " + string.Join(", ", missing));
         }
+        if (record.Process is { } process && !process.CanComplete())
+            throw new HrException(409, "ManagerApprovalRequired", "Cần Manager chấp thuận hồ sơ trước khi hoàn tất nghỉ việc.");
         var employee = record.Employee ?? await GetEmployeeAsync(record.EmployeeId, cancellationToken);
         EnsureNotResigned(employee);
         var history = await ValidateLastWorkingDateAsync(employee, record.LastWorkingDate, cancellationToken);
         var contracts = await lifecycle.GetContractsAsync(employee.EmployeeId, cancellationToken);
-        foreach (var assignment in history.Where(item => item.EndDate == null || item.EndDate > record.LastWorkingDate))
+        foreach (var assignment in history.Where(item => item.IsEffective(record.LastWorkingDate)
+            && (item.EndDate is null || item.EndDate > record.LastWorkingDate)))
         {
-            assignment.EndDate = record.LastWorkingDate;
+            assignment.Close(record.LastWorkingDate);
         }
         var now = clock.GetUtcNow().UtcDateTime;
         ContractRules.CloseForDeparture(contracts, record.LastWorkingDate, now);
-        employee.Status = EmployeeStatuses.Resigned;
+        employee.MarkResigned();
         employee.UpdatedAt = now;
         record.Status = LifecycleStatuses.Completed;
         record.CompletedAt = now;
         record.UpdatedAt = now;
+        record.Process?.Complete(now);
         await lifecycle.SaveChangesInTransactionAsync(cancellationToken);
         return ToDto(record);
     }
@@ -306,5 +342,8 @@ public sealed class LifecycleService(
         record.CreatedAt, record.UpdatedAt, record.CompletedAt,
         record.Checklist.OrderBy(item => item.SortOrder).Select(item => new OffboardingChecklistItemDto(
             item.OffboardingChecklistItemId, item.Title, item.IsRequired, item.IsCompleted,
-            item.CompletionNote, item.CompletedAt)).ToArray());
+            item.CompletionNote, item.CompletedAt)).ToArray(),
+        record.Process?.ProcessId, record.Process?.Version, record.Process?.Status,
+        record.Process?.RequireManagerApproval ?? false, record.Process?.HasManagerApproval() ?? true,
+        record.Process?.Approvals.OrderByDescending(approval => approval.Round).Select(ToApprovalDto).FirstOrDefault());
 }

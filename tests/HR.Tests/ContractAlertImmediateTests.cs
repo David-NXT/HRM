@@ -72,16 +72,22 @@ public sealed class ContractAlertImmediateTests
     }
 
     [Fact]
-    public async Task Renewal_ChecksNewContract_AndLeavesOldAlertHistoryIntact()
+    public async Task Renewal_WaitsForNewContractToTakeEffect_AndKeepsOldAlert()
     {
         var storage = new Storage();
-        var service = Service(storage);
+        var clock = new AdjustableClock();
+        var scanner = Generator(storage, clock);
+        var service = new ContractService(storage, scanner);
         var old = await service.CreateContractAsync(EmployeeId, Request(0), CancellationToken.None);
         var renewed = await service.CreateContractAsync(EmployeeId,
             new CreateEmploymentContractRequest("HD02", "Fixed", Today.AddDays(1), Today.AddDays(3), null, old.ContractId), CancellationToken.None);
         Assert.Equal("RENEWED", storage.Contracts.Single(contract => contract.ContractId == old.ContractId).Status);
+        Assert.Equal(old.ContractId, Assert.Single(storage.Alerts).ContractId);
+        clock.Now = clock.Now.AddDays(1);
+        var scan = await scanner.GenerateAlertsAsync(CancellationToken.None);
+        Assert.Equal(1, scan.CreatedCount);
         Assert.Equal(2, storage.Alerts.Count);
-        Assert.Contains(storage.Alerts, alert => alert.ContractId == renewed.ContractId);
+        Assert.Single(storage.Alerts, alert => alert.ContractId == renewed.ContractId);
     }
 
     [Fact]
@@ -104,6 +110,8 @@ public sealed class ContractAlertImmediateTests
         var generator = Generator(storage);
         var failed = await generator.GenerateAlertsAsync(CancellationToken.None);
         Assert.Equal(1, failed.FailedCount);
+        Assert.Equal(1, failed.ScannedCount);
+        Assert.Equal(0, failed.CreatedCount);
         storage.FailAlertInsert = false;
         var recovered = await generator.GenerateAlertsAsync(CancellationToken.None);
         Assert.Equal(1, recovered.CreatedCount);

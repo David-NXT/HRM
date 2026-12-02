@@ -1,0 +1,66 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Nhân sự";
+    var activePage = ViewData["ActivePage"]?.ToString() ?? "employees";
+    var links = new[] {
+        (Key: "employees", Url: "/", Label: "Nhân viên", Icon: "people"),
+        (Key: "organization", Url: "/organization", Label: "Cơ cấu tổ chức", Icon: "organization"),
+        (Key: "employment", Url: "/employment", Label: "Hợp đồng & công tác", Icon: "document"),
+        (Key: "contract-expiry", Url: "/contract-expiry", Label: "Cảnh báo hợp đồng", Icon: "bell"),
+        (Key: "lifecycle", Url: "/lifecycle", Label: "Tiếp nhận & nghỉ việc", Icon: "lifecycle"),
+        (Key: "profile-update-review", Url: "/profile-update-review", Label: "Duyệt hồ sơ", Icon: "check"),
+        (Key: "profile-updates", Url: "/profile-updates", Label: "Hồ sơ của tôi", Icon: "user")
+    };
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#5146e5">
+    <title>@title | HRM</title>
+    <link rel="icon" href="~/hr/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/hr/site.css" asp-append-version="true">
+</head>
+<body>
+    @await Html.PartialAsync("/Pages/Shared/_HrIcons.cshtml")
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <header class="app-header">
+        <div class="topbar">
+            <a class="brand" href="/" aria-label="HRM — Trang nhân viên">
+                <span class="brand-mark" aria-hidden="true">hr<span>m</span></span>
+                <span class="brand-name">HRM<span>QUẢN TRỊ NHÂN SỰ</span></span>
+            </a>
+            <div class="topbar-context"><span class="context-divider"></span><span>Không gian làm việc<strong>Nhân sự</strong></span></div>
+            <div class="topbar-utilities">
+                <span class="topbar-date"><svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg><time id="today-label"></time></span>
+                <span class="workspace-label"><svg class="icon" aria-hidden="true"><use href="#i-organization" /></svg>Phân hệ HR</span>
+            </div>
+            <button id="nav-toggle" class="secondary mobile-menu" type="button" aria-label="Mở menu điều hướng" aria-controls="hr-navigation" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg><span>Menu</span></button>
+        </div>
+        <div class="navigation-bar">
+            <nav id="hr-navigation" class="main-navigation" aria-label="Chức năng nhân sự">
+                @foreach (var link in links)
+                {
+                    var selected = link.Key == activePage;
+                    <a class="nav-link @(selected ? "is-active" : "")" href="@link.Url" aria-current="@(selected ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-@link.Icon" /></svg><span>@link.Label</span></a>
+                }
+            </nav>
+        </div>
+    </header>
+    <main id="main-content" class="page-content" tabindex="-1">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">KHÔNG GIAN NHÂN SỰ <span>/</span> @ViewData["Category"]</p>
+                <h1>@title</h1>
+                <p class="page-description">@ViewData["Description"]</p>
+            </div>
+            <span class="page-emblem" aria-hidden="true"><svg class="icon"><use href="#i-@ViewData["Icon"]" /></svg></span>
+        </div>
+        @RenderBody()
+        <footer class="page-footer"><span><strong>HRM</strong> · Hệ thống quản trị nhân sự</span><span>Thông tin rõ ràng. Quản lý hiệu quả.</span></footer>
+    </main>
+    @await Html.PartialAsync("/Pages/Shared/_HrVietnameseLabels.cshtml")
+    <script src="~/hr/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -58,7 +58,6 @@ public sealed class EmployeeService : IEmployeeService
         return ToDirectoryEntry(employee);
     }
 
-    // Trả bản đọc không tracking; chỉ xem hồ sơ/công tác không làm tăng version của hồ sơ.
     public async Task<EmployeeDto> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var employee = await _employees.GetReadOnlyByIdAsync(id, cancellationToken);
@@ -122,13 +121,9 @@ public sealed class EmployeeService : IEmployeeService
             _ => throw new HrException(400, "InvalidEmploymentType", "Loại nhân viên phải là FULL_TIME hoặc PART_TIME.")
         };
         employee.EmployeeCode = profile.EmployeeCode;
-        employee.FullName = profile.FullName;
-        employee.DateOfBirth = profile.DateOfBirth;
-        employee.Gender = profile.Gender;
-        employee.Email = profile.Email;
-        employee.Phone = profile.Phone;
-        employee.CitizenId = profile.CitizenId;
-        employee.Address = profile.Address;
+        employee.UpdateIdentity(profile.FullName, profile.DateOfBirth, profile.Gender);
+        employee.UpdateContactInfo(profile.Email, profile.Phone, profile.Address);
+        employee.ChangeNationalId(profile.CitizenId);
         ApplySalary(employee, request.BaseSalary, request.PartTimeHourlyRate, allowMissingSalary: true);
         employee.Status = EmployeeStatuses.Active;
         employee.CreatedAt = now;
@@ -212,21 +207,21 @@ public sealed class EmployeeService : IEmployeeService
         }
     }
 
-    public void ValidatePersonalInfoUpdate(UpdateEmployeeRequest request) =>
-        _ = Normalize(null, request.FullName, request.DateOfBirth, request.Gender, request.Email,
-            request.Phone, request.CitizenId, request.Address, requireCode: false);
-
-    public void ApplyPersonalInfoUpdate(Employee employee, UpdateEmployeeRequest request)
+    // Chuẩn hóa thông tin để cập nhật trực tiếp và để tạo chi tiết đề xuất theo cùng quy tắc.
+    public UpdateEmployeeRequest NormalizePersonalInfoUpdate(UpdateEmployeeRequest request)
     {
         var profile = Normalize(null, request.FullName, request.DateOfBirth, request.Gender, request.Email,
             request.Phone, request.CitizenId, request.Address, requireCode: false);
-        employee.FullName = profile.FullName;
-        employee.DateOfBirth = profile.DateOfBirth;
-        employee.Gender = profile.Gender;
-        employee.Email = profile.Email;
-        employee.Phone = profile.Phone;
-        employee.CitizenId = profile.CitizenId;
-        employee.Address = profile.Address;
+        return new UpdateEmployeeRequest(profile.FullName, profile.DateOfBirth, profile.Gender,
+            profile.Email, profile.Phone, profile.CitizenId, profile.Address);
+    }
+
+    public void ApplyPersonalInfoUpdate(Employee employee, UpdateEmployeeRequest request)
+    {
+        var profile = NormalizePersonalInfoUpdate(request);
+        employee.UpdateIdentity(profile.FullName, profile.DateOfBirth, profile.Gender);
+        employee.UpdateContactInfo(profile.Email, profile.Phone, profile.Address);
+        employee.ChangeNationalId(profile.CitizenId);
         employee.UpdatedAt = DateTime.UtcNow;
     }
 
@@ -242,7 +237,7 @@ public sealed class EmployeeService : IEmployeeService
         {
             throw new HrException(409, "InvalidEmployeeState", "Không thể khóa lại hồ sơ đã nghỉ việc.");
         }
-        employee.Status = EmployeeStatuses.Locked;
+        employee.Lock();
         employee.UpdatedAt = DateTime.UtcNow;
         await _employees.SaveChangesAsync(cancellationToken);
         return ToDto(employee);

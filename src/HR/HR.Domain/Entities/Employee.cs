@@ -42,4 +42,34 @@ public abstract class Employee
     public Department? Department { get; set; }
 
     public Position? Position { get; set; }
+
+    // Cập nhật thông tin định danh đã được kiểm tra, giữ nguyên mã nhân viên.
+    public void UpdateIdentity(string name, DateOnly birthDate, string gender)
+    {
+        FullName = name;
+        DateOfBirth = birthDate;
+        Gender = gender;
+    }
+
+    // Thay đổi thông tin liên lạc của hồ sơ.
+    public void UpdateContactInfo(string email, string phone, string? address)
+    {
+        Email = email;
+        Phone = phone;
+        Address = address;
+    }
+
+    // Lưu số giấy tờ định danh đã được kiểm tra.
+    public void ChangeNationalId(string nationalId) => CitizenId = nationalId;
+
+    // Khóa hồ sơ đang sử dụng, giữ nguyên hồ sơ đã nghỉ.
+    public void Lock()
+    {
+        if (Status == EmployeeStatuses.Resigned)
+            throw new InvalidOperationException("Không thể khóa hồ sơ đã nghỉ việc.");
+        Status = EmployeeStatuses.Locked;
+    }
+
+    // Chuyển trạng thái khi HR hoàn tất quy trình nghỉ việc.
+    public void MarkResigned() => Status = EmployeeStatuses.Resigned;
 }

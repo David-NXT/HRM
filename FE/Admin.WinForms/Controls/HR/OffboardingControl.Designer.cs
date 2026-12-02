@@ -19,6 +19,7 @@ public sealed partial class OffboardingControl
     private Button _editDateButton;
     private Button _checklistButton;
     private Button _completeButton;
+    private Button _requestApprovalButton;
     private DataGridViewTextBoxColumn _titleColumn;
     private DataGridViewCheckBoxColumn _requiredColumn;
     private DataGridViewCheckBoxColumn _completedColumn;
@@ -51,6 +52,7 @@ public sealed partial class OffboardingControl
         _editDateButton = new Button();
         _checklistButton = new Button();
         _completeButton = new Button();
+        _requestApprovalButton = new Button();
         _titleColumn = new DataGridViewTextBoxColumn();
         _requiredColumn = new DataGridViewCheckBoxColumn();
         _completedColumn = new DataGridViewCheckBoxColumn();
@@ -135,9 +137,16 @@ public sealed partial class OffboardingControl
         _completeButton.Name = "_completeButton";
         _completeButton.Margin = new Padding(3, 3, 8, 3);
 
+        _requestApprovalButton.AutoSize = true;
+        _requestApprovalButton.MinimumSize = new Size(95, 34);
+        _requestApprovalButton.Text = "Gửi Manager";
+        _requestApprovalButton.Name = "_requestApprovalButton";
+        _requestApprovalButton.Margin = new Padding(3, 3, 8, 3);
+        _requestApprovalButton.Enabled = false;
+
         Toolbar.Controls.AddRange(new Control[]
         {
-            _records, _refreshButton, _createButton, _editDateButton, _checklistButton, _completeButton
+            _records, _refreshButton, _createButton, _editDateButton, _checklistButton, _requestApprovalButton, _completeButton
         });
 
         _checklist.AllowUserToAddRows = false;

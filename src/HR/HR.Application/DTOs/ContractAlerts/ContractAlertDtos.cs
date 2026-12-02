@@ -18,10 +18,12 @@ public sealed record ContractAlertDto(
     string Status,
     int Version,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    bool IsActionable = false);
 
 public sealed record ContractAlertListDto(IReadOnlyList<ContractAlertDto> Items, int Page, int PageSize, int Total);
 
 public sealed record UpdateContractAlertStatusRequest(string Status, int ExpectedVersion);
 
-public sealed record ContractAlertScanResult(DateOnly ScanDate, int ScannedCount, int CreatedCount, int SkippedCount, int FailedCount);
+public sealed record ContractAlertScanResult(
+    DateOnly ScanDate, int ScannedCount, int CreatedCount, int SkippedCount, int FailedCount);

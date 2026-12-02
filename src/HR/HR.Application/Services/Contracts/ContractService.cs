@@ -83,14 +83,13 @@ public sealed class ContractService
             EndDate = values.EndDate,
             Status = ContractStatuses.Active,
             Notes = values.Notes,
-            RenewalOfContractId = previous?.ContractId,
             CreatedAt = now,
             UpdatedAt = now
         };
+        previous?.Renew(contract);
         await _repository.AddContractAsync(contract, cancellationToken);
         if (previous is not null)
         {
-            previous.Status = ContractStatuses.Renewed;
             previous.UpdatedAt = now;
             await _repository.SaveChangesInTransactionAsync(cancellationToken);
         }
@@ -184,10 +183,6 @@ public sealed class ContractService
         }
 
         var openHistory = await _repository.GetOpenWorkHistoryAsync(employeeId, cancellationToken);
-        if (openHistory is not null)
-        {
-            openHistory.EndDate = request.EffectiveDate.AddDays(-1);
-        }
         var newHistory = new WorkHistory
         {
             EmployeeId = employeeId,
@@ -198,6 +193,12 @@ public sealed class ContractService
             Notes = notes,
             CreatedAt = DateTime.UtcNow
         };
+        if (history.Any(item => (openHistory is null || item.WorkHistoryId != openHistory.WorkHistoryId)
+            && item.Overlaps(newHistory)))
+        {
+            throw new HrException(409, "InvalidEffectiveDate", "Thời gian hiệu lực chồng với quá trình công tác đã ghi nhận.");
+        }
+        openHistory?.Close(request.EffectiveDate.AddDays(-1));
         if (request.EffectiveDate <= DateOnly.FromDateTime(DateTime.UtcNow))
         {
             employee.DepartmentId = department.DepartmentId;

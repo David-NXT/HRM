@@ -11,10 +11,10 @@ namespace HR.Application.Services.ContractAlerts;
 public sealed class ContractAlertService(
     IContractAlertRepository repository, TimeProvider clock, ILogger<ContractAlertService> logger) : IContractAlertGenerator
 {
+    // Quét các hợp đồng đang hoạt động và trả số liệu cho tác nhân kích hoạt.
     public async Task<ContractAlertScanResult> GenerateAlertsAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        // A query failure propagates; the scheduler/manual caller must not report success.
         var contracts = await repository.ListActiveContractsAsync(cancellationToken);
         return await GenerateForContractsAsync(contracts, cancellationToken);
     }
@@ -30,45 +30,46 @@ public sealed class ContractAlertService(
     {
         var now = clock.GetUtcNow().UtcDateTime;
         var today = DateOnly.FromDateTime(now);
+        var scanned = 0;
         var created = 0;
         var skipped = 0;
         var failed = 0;
         foreach (var contract in contracts)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (contract.Status != ContractStatuses.Active || contract.EndDate is null)
-            {
-                logger.LogDebug("Bỏ qua hợp đồng {ContractId}: không ACTIVE hoặc không có ngày hết hạn.", contract.ContractId);
-                skipped++;
-                continue;
-            }
-            var expiryDate = contract.EndDate.Value;
-            if (expiryDate <= contract.StartDate)
-            {
-                logger.LogWarning("Bỏ qua hợp đồng {ContractId}: ngày kết thúc không hợp lệ.", contract.ContractId);
-                skipped++;
-                continue;
-            }
-            var daysRemaining = expiryDate.DayNumber - today.DayNumber;
-            if (daysRemaining is < 0 or > 30)
-            {
-                skipped++;
-                continue;
-            }
+            scanned++;
             try
             {
+                if (contract.Status != ContractStatuses.Active || contract.EndDate is not { } expiryDate)
+                {
+                    skipped++;
+                    continue;
+                }
+                if (expiryDate <= contract.StartDate)
+                {
+                    logger.LogWarning("Bỏ qua hợp đồng {ContractId}: ngày kết thúc không hợp lệ.", contract.ContractId);
+                    skipped++;
+                    continue;
+                }
+                var alert = new ContractAlert
+                {
+                    ContractId = contract.ContractId,
+                    Contract = contract,
+                    ExpiryDate = expiryDate,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
+                if (!contract.IsEffective(today) || alert.GetDaysRemaining(today) > 30)
+                {
+                    skipped++;
+                    continue;
+                }
                 if (await repository.AlertExistsAsync(contract.ContractId, expiryDate, cancellationToken))
                 {
                     skipped++;
                     continue;
                 }
-                var inserted = await repository.TryCreateAsync(new ContractAlert
-                {
-                    ContractId = contract.ContractId,
-                    ExpiryDate = expiryDate,
-                    CreatedAt = now,
-                    UpdatedAt = now
-                }, cancellationToken);
+                var inserted = await repository.TryCreateAsync(alert, cancellationToken);
                 if (inserted) created++;
                 else skipped++; // Another scanner inserted it, or the contract changed meanwhile.
             }
@@ -82,7 +83,7 @@ public sealed class ContractAlertService(
                 logger.LogError(exception, "Không tạo được cảnh báo cho hợp đồng {ContractId}; xét lại ở lần chạy sau.", contract.ContractId);
             }
         }
-        return new ContractAlertScanResult(today, contracts.Count, created, skipped, failed);
+        return new ContractAlertScanResult(today, scanned, created, skipped, failed);
     }
 
     public async Task<ContractAlertListDto> ListAsync(
@@ -112,8 +113,14 @@ public sealed class ContractAlertService(
         }
         if (alert.Status != status)
         {
-            alert.Status = status;
-            alert.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+            var now = clock.GetUtcNow().UtcDateTime;
+            if (status == ContractAlertStatuses.Viewed) alert.MarkViewed(now);
+            else if (status == ContractAlertStatuses.InProgress) alert.StartProcessing(now);
+            else
+            {
+                alert.Status = ContractAlertStatuses.New;
+                alert.UpdatedAt = now;
+            }
             await repository.SaveChangesAsync(cancellationToken);
         }
         return ToDto(alert);
@@ -126,9 +133,10 @@ public sealed class ContractAlertService(
     private static string NormalizeStatus(string? value)
     {
         var status = (value ?? string.Empty).Trim().ToUpperInvariant();
+        if (status == "IN_PROGRESS") status = ContractAlertStatuses.InProgress;
         if (status is not (ContractAlertStatuses.New or ContractAlertStatuses.Viewed or ContractAlertStatuses.InProgress))
         {
-            throw new HrException(400, "ValidationError", "Trạng thái cảnh báo phải là NEW, VIEWED hoặc IN_PROGRESS.");
+            throw new HrException(400, "ValidationError", "Trạng thái cảnh báo phải là NEW, VIEWED hoặc PROCESSING.");
         }
         return status;
     }
@@ -141,8 +149,8 @@ public sealed class ContractAlertService(
         return new ContractAlertDto(alert.ContractAlertId, contract.ContractId,
             employee.EmployeeId, employee.EmployeeCode, employee.FullName, employee.Status,
             contract.ContractNumber, contract.ContractType, contract.Status, contract.StartDate, contract.EndDate,
-            alert.ExpiryDate, alert.ExpiryDate.DayNumber - today.DayNumber,
+            alert.ExpiryDate, alert.GetDaysRemaining(today),
             contract.Status == ContractStatuses.Active && contract.EndDate == alert.ExpiryDate,
-            alert.Status, alert.Version, alert.CreatedAt, alert.UpdatedAt);
+            alert.Status, alert.Version, alert.CreatedAt, alert.UpdatedAt, alert.IsActionable(today));
     }
 }

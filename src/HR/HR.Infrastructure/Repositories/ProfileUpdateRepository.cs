@@ -20,12 +20,18 @@ public sealed class ProfileUpdateRepository : IProfileUpdateRepository
     }
 
     public Task<ProfileUpdateRequest?> GetOwnedRequestAsync(Guid requestId, Guid employeeId, CancellationToken cancellationToken) =>
-        _db.ProfileUpdateRequests.Include(request => request.Attachments)
+        RequestDetails()
             .FirstOrDefaultAsync(request => request.ProfileUpdateRequestId == requestId && request.EmployeeId == employeeId, cancellationToken);
 
     public Task<ProfileUpdateRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken) =>
-        _db.ProfileUpdateRequests.Include(request => request.Attachments)
+        RequestDetails()
             .FirstOrDefaultAsync(request => request.ProfileUpdateRequestId == requestId, cancellationToken);
+
+    private IQueryable<ProfileUpdateRequest> RequestDetails() => _db.ProfileUpdateRequests
+        .Include(request => request.Attachments)
+        .Include(request => request.Items)
+        .Include(request => request.History)
+        .AsSplitQuery();
 
     public async Task<IReadOnlyList<ProfileUpdateRequest>> ListOwnedRequestsAsync(Guid employeeId, CancellationToken cancellationToken) =>
         await _db.ProfileUpdateRequests.AsNoTracking().Include(request => request.Attachments)
@@ -52,6 +58,10 @@ public sealed class ProfileUpdateRepository : IProfileUpdateRepository
 
     public Task AddRequestAsync(ProfileUpdateRequest request, CancellationToken cancellationToken) =>
         _db.ProfileUpdateRequests.AddAsync(request, cancellationToken).AsTask();
+
+    // Minh chứng mới có GUID sẵn; đánh dấu Added để EF chèn bản ghi khi bổ sung vào yêu cầu cũ.
+    public Task AddAttachmentAsync(ProfileUpdateAttachment attachment, CancellationToken cancellationToken) =>
+        _db.ProfileUpdateAttachments.AddAsync(attachment, cancellationToken).AsTask();
 
     public Task AddNotificationAsync(EmployeeNotification notification, CancellationToken cancellationToken) =>
         _db.EmployeeNotifications.AddAsync(notification, cancellationToken).AsTask();

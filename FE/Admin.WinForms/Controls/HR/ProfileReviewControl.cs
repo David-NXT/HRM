@@ -17,7 +17,7 @@ public sealed partial class ProfileReviewControl : HrPageControl
         _filter.Items.AddRange(new object[]
         {
             new Choice("PENDING", "PENDING"),
-            new Choice("NEED_INFO", "NEED_INFO"),
+            new Choice("NEED_MORE_INFO", "Cần bổ sung"),
             new Choice("APPROVED", "APPROVED"),
             new Choice("REJECTED", "REJECTED"),
             new Choice("CANCELLED", "CANCELLED"),
@@ -73,6 +73,10 @@ public sealed partial class ProfileReviewControl : HrPageControl
                 ? "Hồ sơ gốc đã thay đổi hoặc yêu cầu cũ chưa có phiên bản gốc. Hãy chọn Yêu cầu bổ sung để nhân viên đọc hồ sơ mới và gửi lại."
                 : $"Phiên bản hồ sơ gốc: {request.BaseEmployeeVersion}; phiên bản yêu cầu: {request.Version}.",
                 maxLength: 1000, multiline: true, readOnly: true);
+        form.TextField("history", "Lịch sử yêu cầu",
+            string.Join(Environment.NewLine, (request.History ?? []).Select(x =>
+                $"{x.ChangedAt.ToLocalTime():dd/MM/yyyy HH:mm} · {x.FromStatus ?? "Tạo mới"} → {x.ToStatus} · {x.ActorId} {x.Note}")),
+            maxLength: 20000, multiline: true, readOnly: true);
         form.ShowDialog(this);
         _viewedRequests[request.ProfileUpdateRequestId] = request;
         if (stale) _staleRequests.Add(request.ProfileUpdateRequestId);
@@ -92,12 +96,18 @@ public sealed partial class ProfileReviewControl : HrPageControl
             Ensure(!_staleRequests.Contains(row.ProfileUpdateRequestId), "Hồ sơ gốc đã thay đổi. Hãy yêu cầu nhân viên bổ sung và gửi lại từ hồ sơ mới.");
         }
         var expectedVersion = (viewed ?? row).Version;
+        var reviewers = (await Api.AllEmployeesAsync(Token))
+            .Where(employee => employee.Status == "ACTIVE" && employee.EmployeeId != row.EmployeeId)
+            .Select(employee => new Choice(employee.EmployeeId, employee.DisplayName)).ToArray();
+        Ensure(reviewers.Length > 0, "Cần một hồ sơ nhân viên đang hoạt động để ghi nhận người xử lý.");
         using var form = new HrEditorForm(decision == "APPROVE" ? "Chấp thuận cập nhật hồ sơ"
             : decision == "REJECT" ? "Từ chối yêu cầu" : "Yêu cầu bổ sung");
-        form.TextField("reason", "Lý do / Ghi chú", required: decision != "APPROVE", maxLength: 1000, multiline: true)
+        form.ChoiceField("processor", "Người xử lý", reviewers)
+            .TextField("reason", "Lý do / Ghi chú", required: decision != "APPROVE", maxLength: 1000, multiline: true)
             .OnSave(async (f, token) => await Api.SendAsync<ProfileRequestRow>(HttpMethod.Post,
                 $"update-requests/{row.ProfileUpdateRequestId}/review",
-                new { Decision = decision, Reason = f.OptionalText("reason"), ExpectedVersion = expectedVersion }, token));
+                new { Decision = decision, Reason = f.OptionalText("reason"), ExpectedVersion = expectedVersion,
+                    ProcessorId = f.GuidValue("processor") }, token));
         if (form.ShowDialog(this) == DialogResult.OK) await ReloadAsync();
     }
 

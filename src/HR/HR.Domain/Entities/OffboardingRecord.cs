@@ -14,5 +14,6 @@ public sealed class OffboardingRecord
     public DateTime? CompletedAt { get; set; }
 
     public Employee? Employee { get; set; }
+    public HrProcess? Process { get; set; }
     public List<OffboardingChecklistItem> Checklist { get; set; } = [];
 }

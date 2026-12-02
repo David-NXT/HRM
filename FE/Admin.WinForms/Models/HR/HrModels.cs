@@ -54,22 +54,27 @@ public sealed record AssignmentRow(Guid WorkHistoryId, Guid EmployeeId, Guid Dep
 public sealed record AssignmentInput(Guid DepartmentId, Guid PositionId, DateOnly EffectiveDate, string? Notes);
 public sealed record ChecklistInput(string Title, bool IsRequired);
 public sealed record OffboardingInput(Guid EmployeeId, DateOnly LastWorkingDate, string? Notes,
-    List<ChecklistInput> Checklist);
+    List<ChecklistInput> Checklist, bool RequireManagerApproval = false);
 public sealed record ChecklistRow(Guid OffboardingChecklistItemId, string Title, bool IsRequired,
     bool IsCompleted, string? CompletionNote, DateTime? CompletedAt);
 public sealed record OffboardingRow(Guid OffboardingRecordId, Guid EmployeeId, string EmployeeCode,
     string EmployeeName, string EmployeeStatus, DateOnly LastWorkingDate, string Status,
     string? Notes, int Version, DateTime CreatedAt, DateTime UpdatedAt, DateTime? CompletedAt,
-    List<ChecklistRow> Checklist)
+    List<ChecklistRow> Checklist, Guid? ProcessId = null, int? ProcessVersion = null,
+    string? ProcessStatus = null, bool RequireManagerApproval = false, bool ManagerApproved = false,
+    ManagerDecisionRow? LatestApproval = null)
 {
     public string DisplayName => $"{EmployeeCode} — {EmployeeName} — {LastWorkingDate:dd/MM/yyyy} ({Status})";
 }
+public sealed record ManagerDecisionRow(string Decision, string? Comment);
+public sealed record HrProcessRow(Guid ProcessId, string Status, int Version);
 public sealed record AttachmentRow(Guid ProfileUpdateAttachmentId, string OriginalFileName,
     string ContentType, long Length, DateTime UploadedAt);
 public sealed record ProfileRequestRow(Guid ProfileUpdateRequestId, Guid EmployeeId,
     PersonalInfo Changes, string Status, string? ReviewReason, DateTime? SubmittedAt,
     DateTime? ReviewedAt, DateTime CreatedAt, DateTime UpdatedAt, List<AttachmentRow> Attachments,
-    int Version = 1, int? BaseEmployeeVersion = null);
+    int Version = 1, int? BaseEmployeeVersion = null, List<ProfileHistoryRow>? History = null);
+public sealed record ProfileHistoryRow(Guid ActorId, string? FromStatus, string ToStatus, string? Note, DateTime ChangedAt);
 public sealed record AlertRow(Guid ContractAlertId, Guid ContractId, Guid EmployeeId,
     string EmployeeCode, string EmployeeName, string EmployeeStatus, string ContractNumber,
     string ContractType, string ContractStatus, DateOnly ContractStartDate,
