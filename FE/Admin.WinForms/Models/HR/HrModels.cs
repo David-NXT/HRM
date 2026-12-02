@@ -41,6 +41,8 @@ public sealed record PositionRow(Guid PositionId, string Code, string Name, stri
     public string SeniorityLevelLabel => HrChoiceOptions.SeniorityLevelLabel(SeniorityLevel);
 }
 public sealed record DepartmentInput(string Code, string Name, string? Description, Guid? ParentDepartmentId);
+public sealed record DepartmentTreeRow(Guid DepartmentId, string Code, string Name, string Status,
+    List<DepartmentTreeRow> Children);
 public sealed record PositionInput(string Code, string Name, string? Description, string? SeniorityLevel = null);
 public sealed record ContractRow(Guid ContractId, Guid EmployeeId, string ContractNumber,
     string ContractType, DateOnly StartDate, DateOnly? EndDate, string Status, string? Notes,
@@ -75,6 +77,8 @@ public sealed record ProfileRequestRow(Guid ProfileUpdateRequestId, Guid Employe
     DateTime? ReviewedAt, DateTime CreatedAt, DateTime UpdatedAt, List<AttachmentRow> Attachments,
     int Version = 1, int? BaseEmployeeVersion = null, List<ProfileHistoryRow>? History = null);
 public sealed record ProfileHistoryRow(Guid ActorId, string? FromStatus, string ToStatus, string? Note, DateTime ChangedAt);
+public sealed record EmployeeNotificationRow(Guid EmployeeNotificationId, Guid? ProfileUpdateRequestId,
+    string Title, string Message, DateTime CreatedAt, DateTime? ReadAt);
 public sealed record AlertRow(Guid ContractAlertId, Guid ContractId, Guid EmployeeId,
     string EmployeeCode, string EmployeeName, string EmployeeStatus, string ContractNumber,
     string ContractType, string ContractStatus, DateOnly ContractStartDate,

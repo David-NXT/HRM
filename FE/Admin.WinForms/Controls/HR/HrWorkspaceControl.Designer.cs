@@ -31,6 +31,10 @@ partial class HrWorkspaceControl
         tabs.Controls.Add(reviewPage);
         tabs.Controls.Add(alertsPage);
         tabs.Controls.Add(statisticsPage);
+        profileUpdatesPage = new TabPage("Yêu cầu cập nhật cá nhân") { Name = "profileUpdatesPage" };
+        profileUpdatesControl = new ProfileUpdatesControl { Dock = DockStyle.Fill, Name = "profileUpdatesControl" };
+        profileUpdatesPage.Controls.Add(profileUpdatesControl);
+        tabs.Controls.Add(profileUpdatesPage);
         tabs.Dock = DockStyle.Fill;
         tabs.Location = new Point(0, 0);
         tabs.Name = "tabs";
@@ -157,4 +161,6 @@ partial class HrWorkspaceControl
     private ProfileReviewControl profileReviewControl;
     private ContractAlertsControl contractAlertsControl;
     private HrStatisticsControl hrStatisticsControl;
+    private TabPage profileUpdatesPage;
+    private ProfileUpdatesControl profileUpdatesControl;
 }

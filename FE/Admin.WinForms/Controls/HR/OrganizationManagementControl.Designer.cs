@@ -15,6 +15,11 @@ public sealed partial class OrganizationManagementControl
     private TabControl _tabs;
     private TabPage _departmentsPage;
     private TabPage _positionsPage;
+    private TabPage _treePage;
+    private TreeView _organizationTree;
+    private Label _treeDetails;
+    private Button _expandTreeButton;
+    private Button _collapseTreeButton;
     private DataGridView _departments;
     private DataGridView _positions;
     private Button _refreshButton;
@@ -216,7 +221,24 @@ public sealed partial class OrganizationManagementControl
         _positionsPage.Padding = new Padding(3);
         _positionsPage.Text = "Chức vụ";
 
-        _tabs.TabPages.AddRange(new TabPage[] { _departmentsPage, _positionsPage });
+        _treePage = new TabPage("Sơ đồ tổ chức") { Name = "_treePage", Padding = new Padding(10), BackColor = Color.White };
+        _organizationTree = new TreeView
+        {
+            Name = "_organizationTree", Dock = DockStyle.Fill, HideSelection = false,
+            FullRowSelect = true, ShowNodeToolTips = true, ItemHeight = 30, BorderStyle = BorderStyle.FixedSingle
+        };
+        _treeDetails = new Label
+        {
+            Name = "_treeDetails", Dock = DockStyle.Bottom, Height = 64,
+            Padding = new Padding(8), Text = "Chọn phòng ban để xem thông tin; nhấp dấu +/− để mở hoặc thu nhánh.",
+            ForeColor = Color.FromArgb(80, 96, 115)
+        };
+        _treePage.Controls.Add(_organizationTree);
+        _treePage.Controls.Add(_treeDetails);
+        _expandTreeButton = new Button { Name = "_expandTreeButton", Text = "Mở rộng tất cả", AutoSize = true, Visible = false };
+        _collapseTreeButton = new Button { Name = "_collapseTreeButton", Text = "Thu gọn tất cả", AutoSize = true, Visible = false };
+        Toolbar.Controls.AddRange([_expandTreeButton, _collapseTreeButton]);
+        _tabs.TabPages.AddRange(new TabPage[] { _departmentsPage, _positionsPage, _treePage });
         _tabs.Dock = DockStyle.Fill;
         _tabs.Name = "_tabs";
         Body.Controls.Add(_tabs);

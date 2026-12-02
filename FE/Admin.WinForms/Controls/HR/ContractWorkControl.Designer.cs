@@ -141,7 +141,7 @@ public sealed partial class ContractWorkControl
 
         _employees.DropDownStyle = ComboBoxStyle.DropDownList;
         _employees.Name = "_employees";
-        _employees.Width = 320;
+        _employees.Width = 450;
         _employees.Margin = new Padding(3, 6, 8, 3);
 
         _refreshButton.AutoSize = true;
@@ -203,6 +203,7 @@ public sealed partial class ContractWorkControl
         _contracts.AutoGenerateColumns = false;
         _contracts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _contracts.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        _contracts.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         _contracts.BackgroundColor = Color.White;
         _contracts.BorderStyle = BorderStyle.FixedSingle;
         _contracts.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(230, 236, 246);
@@ -240,7 +241,7 @@ public sealed partial class ContractWorkControl
         _contractStatusColumn.HeaderText = "Trạng thái quản lý";
         _contractStatusColumn.Name = "Status";
         _contractStatusColumn.FillWeight = 100F;
-        _contractStatusColumn.MinimumWidth = 90;
+        _contractStatusColumn.MinimumWidth = 170;
         //
         // _contractDateStatusColumn
         //
@@ -258,7 +259,7 @@ public sealed partial class ContractWorkControl
         _contractRemainingColumn.HeaderText = "Thời hạn";
         _contractRemainingColumn.Name = "_contractRemainingColumn";
         _contractRemainingColumn.FillWeight = 130F;
-        _contractRemainingColumn.MinimumWidth = 125;
+        _contractRemainingColumn.MinimumWidth = 165;
         _contractRemainingColumn.ReadOnly = true;
         _contractRemainingColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         _contractNotesColumn.DataPropertyName = "Notes";
