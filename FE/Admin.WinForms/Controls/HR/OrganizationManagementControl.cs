@@ -21,24 +21,61 @@ public sealed partial class OrganizationManagementControl : HrPageControl
         _addButton.Click += async (_, _) => await RunAsync(() => EditAsync(false));
         _editButton.Click += async (_, _) => await RunAsync(() => EditAsync(true));
         _deactivateButton.Click += async (_, _) => await RunAsync(DeactivateAsync);
+        _expandTreeButton.Click += (_, _) => _organizationTree.ExpandAll();
+        _collapseTreeButton.Click += (_, _) => _organizationTree.CollapseAll();
+        _tabs.SelectedIndexChanged += (_, _) =>
+        {
+            var tree = _tabs.SelectedTab == _treePage;
+            _addButton.Enabled = _editButton.Enabled = _deactivateButton.Enabled = !tree;
+            _expandTreeButton.Visible = _collapseTreeButton.Visible = tree;
+        };
+        _organizationTree.AfterSelect += (_, e) =>
+        {
+            if (e.Node?.Tag is not DepartmentTreeRow row) return;
+            _treeDetails.Text = $"{row.Code} — {row.Name}\n"
+                + $"Trạng thái: {(row.Status == "ACTIVE" ? "Đang hoạt động" : "Ngừng hoạt động")} · Phòng ban con trực tiếp: {row.Children.Count}";
+        };
     }
 
     protected override async Task ReloadAsync()
     {
         var departments = Api.GetAsync<List<DepartmentRow>>("departments", Token);
         var positions = Api.GetAsync<List<PositionRow>>("positions", Token);
-        await Task.WhenAll(departments, positions);
+        var tree = Api.GetAsync<List<DepartmentTreeRow>>("departments/tree", Token);
+        await Task.WhenAll(departments, positions, tree);
         Token.ThrowIfCancellationRequested();
         _departmentRows = await departments;
         var positionRows = await positions;
         _departments.DataSource = _departmentRows;
         _positions.DataSource = positionRows;
+        _organizationTree.BeginUpdate();
+        try
+        {
+            _organizationTree.Nodes.Clear();
+            foreach (var row in await tree) _organizationTree.Nodes.Add(BuildNode(row));
+            _organizationTree.ExpandAll();
+            if (_organizationTree.Nodes.Count > 0) _organizationTree.SelectedNode = _organizationTree.Nodes[0];
+            else _treeDetails.Text = "Chưa có dữ liệu cơ cấu tổ chức.";
+        }
+        finally { _organizationTree.EndUpdate(); }
         Status.Text = $"{_departmentRows.Count} phòng ban · {positionRows.Count} chức vụ. "
             + "Chức vụ là vị trí công tác, không phải quyền đăng nhập.";
     }
 
+    private static TreeNode BuildNode(DepartmentTreeRow row)
+    {
+        var node = new TreeNode($"{row.Code} — {row.Name}")
+        {
+            Tag = row, ToolTipText = row.Status == "ACTIVE" ? "Đang hoạt động" : "Ngừng hoạt động",
+            ForeColor = row.Status == "ACTIVE" ? Color.FromArgb(24, 34, 48) : Color.Gray
+        };
+        foreach (var child in row.Children) node.Nodes.Add(BuildNode(child));
+        return node;
+    }
+
     private async Task EditAsync(bool editing)
     {
+        Ensure(_tabs.SelectedTab != _treePage, "Chọn tab Phòng ban hoặc Chức vụ để chỉnh sửa danh mục.");
         var isDepartment = _tabs.SelectedIndex == 0;
         var department = editing && isDepartment ? Selected<DepartmentRow>(_departments) : null;
         var position = editing && !isDepartment ? Selected<PositionRow>(_positions) : null;
@@ -86,6 +123,7 @@ public sealed partial class OrganizationManagementControl : HrPageControl
 
     private async Task DeactivateAsync()
     {
+        Ensure(_tabs.SelectedTab != _treePage, "Chọn tab Phòng ban hoặc Chức vụ để ngừng hoạt động.");
         if (_tabs.SelectedIndex == 0)
         {
             var row = Selected<DepartmentRow>(_departments);

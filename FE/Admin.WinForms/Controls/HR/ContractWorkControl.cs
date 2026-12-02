@@ -42,7 +42,8 @@ public sealed partial class ContractWorkControl : HrPageControl
         var employees = await Api.AllEmployeesAsync(Token);
         Token.ThrowIfCancellationRequested();
         _employees.Items.Clear();
-        foreach (var row in employees) _employees.Items.Add(new Choice(row.EmployeeId, row.DisplayName));
+        foreach (var row in employees) _employees.Items.Add(new Choice(row.EmployeeId,
+            row.DisplayName + (row.Status == "RESIGNED" ? " — Đã nghỉ việc (RESIGNED)" : "")));
         _employees.SelectedItem = _employees.Items.Cast<Choice>().FirstOrDefault(x => Equals(x.Value, oldId))
             ?? _employees.Items.Cast<Choice>().FirstOrDefault();
         if (_employees.Items.Count > 0) await LoadDetailsAsync();

@@ -131,8 +131,10 @@ public sealed partial class OffboardingControl : HrPageControl
         Ensure(row.Checklist.All(x => !x.IsRequired || x.IsCompleted), "Chưa hoàn tất các hạng mục bàn giao bắt buộc.");
         Ensure(!row.RequireManagerApproval || row.ManagerApproved, "Chưa có xác nhận của Manager.");
         if (!Confirm($"Xác nhận {row.EmployeeName} nghỉ việc? Toàn bộ lịch sử công tác vẫn được giữ.")) return;
-        await Api.SendAsync<OffboardingRow>(HttpMethod.Post, $"offboarding/{row.OffboardingRecordId}/complete",
+        var completed = await Api.SendAsync<OffboardingRow>(HttpMethod.Post, $"offboarding/{row.OffboardingRecordId}/complete",
             new { ExpectedVersion = row.Version }, Token);
         await ReloadAsync();
+        Status.Text = $"Đã hoàn tất nghỉ việc {completed.EmployeeCode} — {completed.EmployeeName}. "
+            + $"Trạng thái nhân viên: {completed.EmployeeStatus}. Xem Contracts and Work để đối chiếu hợp đồng và lịch sử công tác sau xử lý.";
     }
 }

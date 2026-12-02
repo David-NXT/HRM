@@ -23,6 +23,7 @@
     <!-- Pure presentation models: test contract dates on Linux without referencing WinForms. -->
     <Compile Include="..\..\FE\Admin.WinForms\Models\HR\HrModels.cs" Link="Presentation\HrModels.cs" />
     <Compile Include="..\..\FE\Admin.WinForms\Models\HR\ContractPresentation.cs" Link="Presentation\ContractPresentation.cs" />
+    <Compile Include="..\..\FE\Admin.WinForms\Services\HR\HrApiClient.cs" Link="Presentation\HrApiClient.cs" />
   </ItemGroup>
 
 </Project>
