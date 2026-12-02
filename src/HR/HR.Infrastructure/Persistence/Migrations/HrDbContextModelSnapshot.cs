@@ -354,6 +354,144 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.ToTable("employment_contract", (string)null);
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.HrProcess", b =>
+                {
+                    b.Property<Guid>("ProcessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("process_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("ApprovalRound")
+                        .HasColumnType("integer")
+                        .HasColumnName("approval_round");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("DraftEmployeeJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("draft_employee_json");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid?>("OffboardingRecordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offboarding_record_id");
+
+                    b.Property<Guid?>("PositionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("position_id");
+
+                    b.Property<string>("ProcessType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("process_type");
+
+                    b.Property<bool>("RequireManagerApproval")
+                        .HasColumnType("boolean")
+                        .HasColumnName("require_manager_approval");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
+                    b.HasKey("ProcessId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("OffboardingRecordId")
+                        .IsUnique();
+
+                    b.HasIndex("PositionId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("hr_process", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_hr_process_type", "(process_type = 'ONBOARDING' AND offboarding_record_id IS NULL) OR (process_type = 'OFFBOARDING' AND offboarding_record_id IS NOT NULL AND employee_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("HR.Domain.Entities.ManagerApproval", b =>
+                {
+                    b.Property<Guid>("ApprovalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approval_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTime>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("decision");
+
+                    b.Property<Guid>("ManagerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("manager_id");
+
+                    b.Property<Guid>("ProcessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("process_id");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("integer")
+                        .HasColumnName("round");
+
+                    b.HasKey("ApprovalId");
+
+                    b.HasIndex("ManagerId");
+
+                    b.HasIndex("ProcessId", "Round")
+                        .IsUnique();
+
+                    b.ToTable("manager_approval", (string)null);
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.OffboardingChecklistItem", b =>
                 {
                     b.Property<Guid>("OffboardingChecklistItemId")
@@ -511,6 +649,52 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.ToTable("position", (string)null);
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.ProcessChecklistItem", b =>
+                {
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("CompletionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("completion_note");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_completed");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_required");
+
+                    b.Property<Guid>("ProcessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("process_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("ItemId");
+
+                    b.HasIndex("ProcessId", "SortOrder")
+                        .IsUnique();
+
+                    b.ToTable("process_checklist_item", (string)null);
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateAttachment", b =>
                 {
                     b.Property<Guid>("ProfileUpdateAttachmentId")
@@ -559,6 +743,41 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.ToTable("profile_update_attachment", (string)null);
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateItem", b =>
+                {
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("FieldName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("field_name");
+
+                    b.Property<string>("NewValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("new_value");
+
+                    b.Property<string>("OldValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("old_value");
+
+                    b.Property<Guid>("ProfileUpdateRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_update_request_id");
+
+                    b.HasKey("ItemId");
+
+                    b.HasIndex("ProfileUpdateRequestId", "FieldName")
+                        .IsUnique();
+
+                    b.ToTable("profile_update_item", (string)null);
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateRequest", b =>
                 {
                     b.Property<Guid>("ProfileUpdateRequestId")
@@ -583,6 +802,10 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uuid")
                         .HasColumnName("employee_id");
+
+                    b.Property<Guid?>("ProcessorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("processor_id");
 
                     b.Property<string>("ReviewReason")
                         .HasMaxLength(1000)
@@ -616,11 +839,57 @@ namespace HR.Infrastructure.Persistence.Migrations
 
                     b.HasKey("ProfileUpdateRequestId");
 
+                    b.HasIndex("ProcessorId");
+
                     b.HasIndex("EmployeeId", "CreatedAt");
 
                     b.HasIndex("Status", "SubmittedAt");
 
                     b.ToTable("profile_update_request", (string)null);
+                });
+
+            modelBuilder.Entity("HR.Domain.Entities.RequestHistory", b =>
+                {
+                    b.Property<Guid>("HistoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("history_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("from_status");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("ProfileUpdateRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_update_request_id");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("to_status");
+
+                    b.HasKey("HistoryId");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ProfileUpdateRequestId", "ChangedAt");
+
+                    b.ToTable("request_history", (string)null);
                 });
 
             modelBuilder.Entity("HR.Domain.Entities.WorkHistory", b =>
@@ -792,6 +1061,48 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.Navigation("RenewalOfContract");
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.HrProcess", b =>
+                {
+                    b.HasOne("HR.Domain.Entities.Department", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HR.Domain.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HR.Domain.Entities.OffboardingRecord", "Offboarding")
+                        .WithOne("Process")
+                        .HasForeignKey("HR.Domain.Entities.HrProcess", "OffboardingRecordId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HR.Domain.Entities.Position", null)
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Offboarding");
+                });
+
+            modelBuilder.Entity("HR.Domain.Entities.ManagerApproval", b =>
+                {
+                    b.HasOne("HR.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HR.Domain.Entities.HrProcess", null)
+                        .WithMany("Approvals")
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.OffboardingChecklistItem", b =>
                 {
                     b.HasOne("HR.Domain.Entities.OffboardingRecord", "OffboardingRecord")
@@ -814,6 +1125,15 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.ProcessChecklistItem", b =>
+                {
+                    b.HasOne("HR.Domain.Entities.HrProcess", null)
+                        .WithMany("Checklist")
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateAttachment", b =>
                 {
                     b.HasOne("HR.Domain.Entities.ProfileUpdateRequest", "Request")
@@ -825,6 +1145,15 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.Navigation("Request");
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateItem", b =>
+                {
+                    b.HasOne("HR.Domain.Entities.ProfileUpdateRequest", null)
+                        .WithMany("Items")
+                        .HasForeignKey("ProfileUpdateRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateRequest", b =>
                 {
                     b.HasOne("HR.Domain.Entities.Employee", "Employee")
@@ -833,7 +1162,27 @@ namespace HR.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HR.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ProcessorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("HR.Domain.Entities.RequestHistory", b =>
+                {
+                    b.HasOne("HR.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HR.Domain.Entities.ProfileUpdateRequest", null)
+                        .WithMany("History")
+                        .HasForeignKey("ProfileUpdateRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HR.Domain.Entities.WorkHistory", b =>
@@ -873,14 +1222,27 @@ namespace HR.Infrastructure.Persistence.Migrations
                     b.Navigation("RenewedByContract");
                 });
 
+            modelBuilder.Entity("HR.Domain.Entities.HrProcess", b =>
+                {
+                    b.Navigation("Approvals");
+
+                    b.Navigation("Checklist");
+                });
+
             modelBuilder.Entity("HR.Domain.Entities.OffboardingRecord", b =>
                 {
                     b.Navigation("Checklist");
+
+                    b.Navigation("Process");
                 });
 
             modelBuilder.Entity("HR.Domain.Entities.ProfileUpdateRequest", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("History");
+
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

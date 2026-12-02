@@ -11,4 +11,11 @@ public sealed class ProfileUpdateAttachment
     public DateTime UploadedAt { get; set; }
 
     public ProfileUpdateRequest? Request { get; set; }
+
+    // Đối chiếu loại tệp đã xác định với danh sách được phép.
+    public bool HasAllowedType(IEnumerable<string> allowedTypes) =>
+        allowedTypes.Contains(ContentType, StringComparer.OrdinalIgnoreCase);
+
+    // Kiểm tra giới hạn dung lượng của tệp đính kèm.
+    public bool IsWithinSizeLimit(long maxBytes) => Length > 0 && Length <= maxBytes;
 }

@@ -17,7 +17,7 @@ public sealed partial class ContractAlertsControl : HrPageControl
             new Choice("", "Tất cả trạng thái"),
             new Choice("NEW", "NEW"),
             new Choice("VIEWED", "VIEWED"),
-            new Choice("IN_PROGRESS", "IN_PROGRESS")
+            new Choice("PROCESSING", "PROCESSING")
         });
         _filter.SelectedIndex = 0;
         WireEvents();
@@ -96,7 +96,7 @@ public sealed partial class ContractAlertsControl : HrPageControl
     {
         var row = Selected<AlertRow>(_grid);
         using var form = new HrEditorForm($"Cảnh báo hợp đồng {row.ContractNumber}");
-        form.ChoiceField("status", "Trạng thái", new[] { "NEW", "VIEWED", "IN_PROGRESS" }
+        form.ChoiceField("status", "Trạng thái", new[] { "NEW", "VIEWED", "PROCESSING" }
                 .Select(x => new Choice(x, x)), row.Status)
             .OnSave(async (f, token) => await Api.SendAsync<AlertRow>(HttpMethod.Patch,
                 $"contract-alerts/{row.ContractAlertId}",

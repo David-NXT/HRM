@@ -20,9 +20,18 @@ public sealed record ProfileUpdateRequestDto(
     DateTime UpdatedAt,
     IReadOnlyList<ProfileUpdateAttachmentDto> Attachments,
     int Version = 1,
-    int? BaseEmployeeVersion = null);
+    int? BaseEmployeeVersion = null,
+    Guid? ProcessorId = null,
+    IReadOnlyList<ProfileUpdateItemDto>? Items = null,
+    IReadOnlyList<RequestHistoryDto>? History = null);
 
-public sealed record ReviewProfileUpdateRequest(string Decision, string? Reason, int? ExpectedVersion = null);
+public sealed record ProfileUpdateItemDto(string FieldName, string? OldValue, string? NewValue);
+
+public sealed record RequestHistoryDto(
+    Guid ActorId, string? FromStatus, string ToStatus, string? Note, DateTime ChangedAt);
+
+public sealed record ReviewProfileUpdateRequest(
+    string Decision, string? Reason, int? ExpectedVersion = null, Guid? ProcessorId = null);
 
 public sealed record EmployeeNotificationDto(
     Guid EmployeeNotificationId,

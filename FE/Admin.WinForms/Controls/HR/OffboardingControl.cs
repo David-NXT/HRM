@@ -20,6 +20,7 @@ public sealed partial class OffboardingControl : HrPageControl
         _editDateButton.Click += async (_, _) => await RunAsync(EditDateAsync);
         _checklistButton.Click += async (_, _) => await RunAsync(ChecklistAsync);
         _completeButton.Click += async (_, _) => await RunAsync(CompleteAsync);
+        _requestApprovalButton.Click += async (_, _) => await RunAsync(RequestApprovalAsync);
         _records.SelectionChangeCommitted += (_, _) => ShowRecord();
     }
 
@@ -44,15 +45,20 @@ public sealed partial class OffboardingControl : HrPageControl
         if (_records.SelectedItem is null)
         {
             _checklist.DataSource = null;
+            _requestApprovalButton.Enabled = false;
             Status.Text = "Chưa có hồ sơ nghỉ việc. Checklist được cấu hình khi tạo hồ sơ.";
             return;
         }
 
         var row = Current;
         _checklist.DataSource = row.Checklist;
-        Status.Text = $"{row.Status} · Ngày cuối: {row.LastWorkingDate:dd/MM/yyyy} · Bắt buộc: "
+        _requestApprovalButton.Enabled = row.RequireManagerApproval && !row.ManagerApproved
+            && row.ProcessStatus == "IN_PROGRESS" && row.ProcessId.HasValue && row.ProcessVersion.HasValue;
+        Status.Text = $"{row.ProcessStatus ?? row.Status} · Ngày cuối: {row.LastWorkingDate:dd/MM/yyyy} · Bắt buộc: "
             + $"{row.Checklist.Count(x => x.IsRequired && x.IsCompleted)}/{row.Checklist.Count(x => x.IsRequired)}. "
-            + "Chỉ xác nhận khi đến ngày nghỉ và đủ bàn giao.";
+            + (row.RequireManagerApproval && !row.ManagerApproved
+                ? $"Cần Manager xác nhận. {row.LatestApproval?.Comment}"
+                : "Chỉ xác nhận khi đến ngày nghỉ và đủ bàn giao.");
     }
 
     private async Task StartAsync()
@@ -67,15 +73,27 @@ public sealed partial class OffboardingControl : HrPageControl
             .TextField("checklist", "Bàn giao: mỗi dòng 1 mục *",
                 "Bàn giao công việc\r\nBàn giao tài sản\r\nHoàn tất thủ tục", true, 10000, true)
             .CheckField("required", "Các mục trên là bắt buộc (có thể sửa tên trước khi lưu)", true)
+            .CheckField("approval", "Cần Manager xác nhận", false)
             .OnSave(async (f, token) =>
             {
                 var checklist = f.TextValue("checklist")
                     .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(title => new ChecklistInput(title, f.CheckedValue("required"))).ToList();
                 await Api.SendAsync<OffboardingRow>(HttpMethod.Post, "offboarding",
-                    new OffboardingInput(f.GuidValue("employee"), f.DateValue("last"), f.OptionalText("notes"), checklist), token);
+                    new OffboardingInput(f.GuidValue("employee"), f.DateValue("last"), f.OptionalText("notes"),
+                        checklist, f.CheckedValue("approval")), token);
             });
         if (form.ShowDialog(this) == DialogResult.OK) await ReloadAsync();
+    }
+
+    private async Task RequestApprovalAsync()
+    {
+        var row = Current;
+        if (row.ProcessId is not { } processId || row.ProcessVersion is not { } version)
+            throw new InvalidOperationException("Hãy tải lại hồ sơ trước khi gửi xác nhận.");
+        await Api.SendAsync<HrProcessRow>(HttpMethod.Post, $"lifecycle/processes/{processId}/request-approval",
+            new { ExpectedVersion = version }, Token);
+        await ReloadAsync();
     }
 
     private async Task EditDateAsync()
@@ -111,6 +129,7 @@ public sealed partial class OffboardingControl : HrPageControl
         Ensure(row.Status == "IN_PROGRESS", "Hồ sơ đã được xử lý.");
         Ensure(row.LastWorkingDate <= DateOnly.FromDateTime(DateTime.UtcNow), "Chưa đến ngày làm việc cuối cùng.");
         Ensure(row.Checklist.All(x => !x.IsRequired || x.IsCompleted), "Chưa hoàn tất các hạng mục bàn giao bắt buộc.");
+        Ensure(!row.RequireManagerApproval || row.ManagerApproved, "Chưa có xác nhận của Manager.");
         if (!Confirm($"Xác nhận {row.EmployeeName} nghỉ việc? Toàn bộ lịch sử công tác vẫn được giữ.")) return;
         await Api.SendAsync<OffboardingRow>(HttpMethod.Post, $"offboarding/{row.OffboardingRecordId}/complete",
             new { ExpectedVersion = row.Version }, Token);

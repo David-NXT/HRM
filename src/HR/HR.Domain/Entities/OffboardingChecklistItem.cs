@@ -11,4 +11,18 @@ public sealed class OffboardingChecklistItem
     public string? CompletionNote { get; set; }
     public DateTime? CompletedAt { get; set; }
     public OffboardingRecord? OffboardingRecord { get; set; }
+
+    // Hoàn thành hạng mục bàn giao, giữ mốc hoàn thành ban đầu khi lưu lại.
+    public void MarkCompleted(DateTime? now = null)
+    {
+        IsCompleted = true;
+        CompletedAt ??= now ?? DateTime.UtcNow;
+    }
+
+    // Mở lại hạng mục để tiếp tục bàn giao.
+    public void Reopen()
+    {
+        IsCompleted = false;
+        CompletedAt = null;
+    }
 }

@@ -47,8 +47,8 @@ public sealed class ContractExpiryJob(
             var result = await service.GenerateAlertsAsync(cancellationToken);
             if (result.FailedCount > 0)
             {
-                logger.LogWarning("Quét ngày {Date}: tạo {Created}, bỏ qua {Skipped}, lỗi {Failed}. Không retry trong lần chạy này.",
-                    result.ScanDate, result.CreatedCount, result.SkippedCount, result.FailedCount);
+                logger.LogWarning("Quét ngày {Date}: kiểm tra {Scanned}, tạo {Created}, bỏ qua {Skipped}, lỗi {Failed}. Không retry trong lần chạy này.",
+                    result.ScanDate, result.ScannedCount, result.CreatedCount, result.SkippedCount, result.FailedCount);
             }
             else
             {

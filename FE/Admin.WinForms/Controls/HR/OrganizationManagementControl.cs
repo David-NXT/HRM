@@ -43,7 +43,7 @@ public sealed partial class OrganizationManagementControl : HrPageControl
         var department = editing && isDepartment ? Selected<DepartmentRow>(_departments) : null;
         var position = editing && !isDepartment ? Selected<PositionRow>(_positions) : null;
         using var form = new HrEditorForm($"{(editing ? "Sửa" : "Thêm")} {(isDepartment ? "phòng ban" : "chức vụ")}");
-        form.TextField("code", "Mã *", department?.Code ?? position?.Code, true, 20)
+        form.TextField("code", "Mã *", department?.Code ?? position?.Code, true, 20, readOnly: editing)
             .TextField("name", "Tên *", department?.Name ?? position?.Name, true, 150)
             .TextField("description", "Mô tả", department?.Description ?? position?.Description, maxLength: 500, multiline: true);
         if (isDepartment)

@@ -28,6 +28,7 @@ public sealed class ContractAlertRepository(HrDbContext db, ILogger<ContractAler
             WHERE contract_id = {alert.ContractId}
                 AND status = {ContractStatuses.Active}
                 AND end_date = {alert.ExpiryDate}
+                AND start_date <= {DateOnly.FromDateTime(alert.CreatedAt)}
                 AND start_date < end_date
             ON CONFLICT (contract_id, expiry_date) DO NOTHING
             """, cancellationToken);

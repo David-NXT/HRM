@@ -19,6 +19,7 @@ public sealed class ProfileUpdateRequestConfiguration : IEntityTypeConfiguration
         builder.Property(request => request.ReviewReason).HasColumnName("review_reason").HasMaxLength(1000);
         builder.Property(request => request.SubmittedAt).HasColumnName("submitted_at");
         builder.Property(request => request.ReviewedAt).HasColumnName("reviewed_at");
+        builder.Property(request => request.ProcessorId).HasColumnName("processor_id");
         builder.Property(request => request.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(request => request.UpdatedAt).HasColumnName("updated_at").IsRequired();
         builder.HasIndex(request => new { request.EmployeeId, request.CreatedAt });
@@ -30,6 +31,12 @@ public sealed class ProfileUpdateRequestConfiguration : IEntityTypeConfiguration
         builder.HasMany(request => request.Attachments)
             .WithOne(attachment => attachment.Request)
             .HasForeignKey(attachment => attachment.ProfileUpdateRequestId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Employee>().WithMany().HasForeignKey(request => request.ProcessorId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(request => request.Items).WithOne().HasForeignKey(item => item.ProfileUpdateRequestId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(request => request.History).WithOne().HasForeignKey(item => item.ProfileUpdateRequestId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

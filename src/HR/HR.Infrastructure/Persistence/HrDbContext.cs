@@ -16,10 +16,14 @@ public class HrDbContext : DbContext
     public DbSet<WorkHistory> WorkHistories => Set<WorkHistory>();
     public DbSet<ProfileUpdateRequest> ProfileUpdateRequests => Set<ProfileUpdateRequest>();
     public DbSet<ProfileUpdateAttachment> ProfileUpdateAttachments => Set<ProfileUpdateAttachment>();
+    public DbSet<ProfileUpdateItem> ProfileUpdateItems => Set<ProfileUpdateItem>();
+    public DbSet<RequestHistory> RequestHistories => Set<RequestHistory>();
     public DbSet<EmployeeNotification> EmployeeNotifications => Set<EmployeeNotification>();
     public DbSet<OffboardingRecord> OffboardingRecords => Set<OffboardingRecord>();
     public DbSet<OffboardingChecklistItem> OffboardingChecklistItems => Set<OffboardingChecklistItem>();
     public DbSet<ContractAlert> ContractAlerts => Set<ContractAlert>();
+    public DbSet<HrProcess> HrProcesses => Set<HrProcess>();
+    public DbSet<ManagerApproval> ManagerApprovals => Set<ManagerApproval>();
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
@@ -64,6 +68,17 @@ public class HrDbContext : DbContext
         foreach (var entry in ChangeTracker.Entries<ContractAlert>().Where(entry => entry.State == EntityState.Modified))
         {
             entry.Entity.Version = checked(entry.Property(alert => alert.Version).OriginalValue + 1);
+        }
+        var changedProcessIds = ChangeTracker.Entries<ProcessChecklistItem>()
+            .Where(entry => entry.State == EntityState.Modified).Select(entry => entry.Entity.ProcessId).ToHashSet();
+        foreach (var entry in ChangeTracker.Entries<HrProcess>()
+            .Where(entry => entry.State != EntityState.Added && changedProcessIds.Contains(entry.Entity.ProcessId)))
+        {
+            entry.Property(process => process.UpdatedAt).IsModified = true;
+        }
+        foreach (var entry in ChangeTracker.Entries<HrProcess>().Where(entry => entry.State == EntityState.Modified))
+        {
+            entry.Entity.Version = checked(entry.Property(process => process.Version).OriginalValue + 1);
         }
     }
 

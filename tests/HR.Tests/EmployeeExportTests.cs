@@ -122,7 +122,7 @@ public sealed class EmployeeExportTests
         public Employee PrepareNewEmployee(CreateEmployeeRequest request) => throw new NotSupportedException();
         public Task<EmployeeDto> UpdateAsync(Guid id, UpdateEmployeeRequest request, CancellationToken token) => throw new NotSupportedException();
         public Task<EmployeeDto> UpdateSalaryAsync(Guid id, UpdateEmployeeSalaryRequest request, CancellationToken token) => throw new NotSupportedException();
-        public void ValidatePersonalInfoUpdate(UpdateEmployeeRequest request) => throw new NotSupportedException();
+        public UpdateEmployeeRequest NormalizePersonalInfoUpdate(UpdateEmployeeRequest request) => throw new NotSupportedException();
         public void ApplyPersonalInfoUpdate(Employee employee, UpdateEmployeeRequest request) => throw new NotSupportedException();
         public Task<EmployeeDto> LockAsync(Guid id, CancellationToken token) => throw new NotSupportedException();
     }

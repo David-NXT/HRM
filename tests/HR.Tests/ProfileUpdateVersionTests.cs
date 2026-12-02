@@ -52,7 +52,7 @@ public sealed class ProfileUpdateVersionTests
         store.Employee.Email = "newer@example.com";
         store.Employee.Version++;
         var error = await Assert.ThrowsAsync<HrException>(() => service.ReviewAsync(
-            created.ProfileUpdateRequestId, new("APPROVE", null, created.Version), CancellationToken.None));
+            created.ProfileUpdateRequestId, new("APPROVE", null, created.Version, store.Processor.EmployeeId), CancellationToken.None));
         Assert.Equal("EmployeeProfileChanged", error.Code);
         Assert.Equal("newer@example.com", store.Employee.Email);
         Assert.Equal(ProfileUpdateStatuses.Pending, store.Request!.Status);
@@ -68,14 +68,21 @@ public sealed class ProfileUpdateVersionTests
         var created = await service.CreateAsync(store.Employee.EmployeeId, Changes(), true, [], CancellationToken.None, 7);
         store.Employee.Version = 8;
         var returned = await service.ReviewAsync(created.ProfileUpdateRequestId,
-            new("REQUEST_MORE_INFO", "Đối chiếu hồ sơ mới và gửi lại.", created.Version), CancellationToken.None);
+            new("REQUEST_MORE_INFO", "Đối chiếu hồ sơ mới và gửi lại.", created.Version, store.Processor.EmployeeId), CancellationToken.None);
         var submitted = await service.UpdateAsync(store.Employee.EmployeeId, created.ProfileUpdateRequestId,
             Changes("verified@example.com"), true, [], CancellationToken.None, 8, returned.Version);
         var approved = await service.ReviewAsync(created.ProfileUpdateRequestId,
-            new("APPROVE", null, submitted.Version), CancellationToken.None);
+            new("APPROVE", null, submitted.Version, store.Processor.EmployeeId), CancellationToken.None);
         Assert.Equal(8, submitted.BaseEmployeeVersion);
         Assert.Equal(ProfileUpdateStatuses.Approved, approved.Status);
         Assert.Equal("verified@example.com", store.Employee.Email);
+        Assert.Equal(store.Processor.EmployeeId, approved.ProcessorId);
+        Assert.Contains(approved.Items!, item => item.FieldName == nameof(Employee.Email)
+            && item.OldValue == "current@example.com" && item.NewValue == "verified@example.com");
+        Assert.Contains(approved.History!, item => item.ToStatus == ProfileUpdateStatuses.NeedInfo
+            && item.ActorId == store.Processor.EmployeeId);
+        Assert.Contains(approved.History!, item => item.ToStatus == ProfileUpdateStatuses.Approved
+            && item.ActorId == store.Processor.EmployeeId);
         Assert.Equal(2, store.Notifications.Count);
     }
 
@@ -87,7 +94,7 @@ public sealed class ProfileUpdateVersionTests
         var created = await service.CreateAsync(store.Employee.EmployeeId, Changes(), true, [], CancellationToken.None, 7);
         store.Request!.Version++;
         var error = await Assert.ThrowsAsync<HrException>(() => service.ReviewAsync(created.ProfileUpdateRequestId,
-            new("APPROVE", null, created.Version), CancellationToken.None));
+            new("APPROVE", null, created.Version, store.Processor.EmployeeId), CancellationToken.None));
         Assert.Equal("ProfileUpdateChanged", error.Code);
         Assert.Empty(store.Notifications);
     }
@@ -114,7 +121,7 @@ public sealed class ProfileUpdateVersionTests
         var created = await service.CreateAsync(store.Employee.EmployeeId, Changes(), true, [], CancellationToken.None, 7);
         store.Request!.BaseEmployeeVersion = null;
         var error = await Assert.ThrowsAsync<HrException>(() => service.ReviewAsync(created.ProfileUpdateRequestId,
-            new("APPROVE", null, created.Version), CancellationToken.None));
+            new("APPROVE", null, created.Version, store.Processor.EmployeeId), CancellationToken.None));
         Assert.Equal("EmployeeProfileChanged", error.Code);
     }
 
@@ -128,7 +135,7 @@ public sealed class ProfileUpdateVersionTests
         var created = await service.CreateAsync(store.Employee.EmployeeId, Changes(), true, [], CancellationToken.None, 7);
         store.Employee.Status = status;
         var error = await Assert.ThrowsAsync<HrException>(() => service.ReviewAsync(created.ProfileUpdateRequestId,
-            new("APPROVE", null, created.Version), CancellationToken.None));
+            new("APPROVE", null, created.Version, store.Processor.EmployeeId), CancellationToken.None));
         Assert.Equal("EmployeeInactive", error.Code);
         Assert.Empty(store.Notifications);
     }
@@ -138,7 +145,7 @@ public sealed class ProfileUpdateVersionTests
     [InlineData("all", null)]
     [InlineData(null, "PENDING")]
     [InlineData("", "PENDING")]
-    [InlineData("NEED_INFO", "NEED_INFO")]
+    [InlineData("NEED_INFO", "NEED_MORE_INFO")]
     public async Task ReviewFilter_AllExplicitlyRemovesStatusFilter(string? input, string? expected)
     {
         var store = new Store();
@@ -152,17 +159,19 @@ public sealed class ProfileUpdateVersionTests
         {
             FullName = "Nguyễn Văn A", DateOfBirth = new(1995, 1, 1), Version = 7, Email = "current@example.com"
         };
+        public Employee Processor { get; } = new FullTimeEmployee();
         public ProfileUpdateRequest? Request { get; set; }
         public List<EmployeeNotification> Notifications { get; } = [];
         public int SaveCount { get; private set; }
         public string? LastFilter { get; private set; }
-        public Task<Employee?> GetByIdAsync(Guid id, CancellationToken ct) => Task.FromResult<Employee?>(id == Employee.EmployeeId ? Employee : null);
+        public Task<Employee?> GetByIdAsync(Guid id, CancellationToken ct) => Task.FromResult<Employee?>(id == Employee.EmployeeId ? Employee : id == Processor.EmployeeId ? Processor : null);
         public Task<Employee?> GetReadOnlyByIdAsync(Guid id, CancellationToken ct) => GetByIdAsync(id, ct);
         public Task<DateOnly?> GetEmploymentStartDateAsync(Guid employeeId, CancellationToken ct) =>
             Task.FromResult<DateOnly?>(null);
         public Task<ProfileUpdateRequest?> GetRequestAsync(Guid id, CancellationToken ct) => Task.FromResult(Request?.ProfileUpdateRequestId == id ? Request : null);
         public Task<ProfileUpdateRequest?> GetOwnedRequestAsync(Guid id, Guid employeeId, CancellationToken ct) => GetRequestAsync(id, ct);
         public Task AddRequestAsync(ProfileUpdateRequest request, CancellationToken ct) { Request = request; return Task.CompletedTask; }
+        public Task AddAttachmentAsync(ProfileUpdateAttachment attachment, CancellationToken ct) => Task.CompletedTask;
         public Task AddNotificationAsync(EmployeeNotification notification, CancellationToken ct) { Notifications.Add(notification); return Task.CompletedTask; }
         public Task SaveChangesAsync(CancellationToken ct)
         {

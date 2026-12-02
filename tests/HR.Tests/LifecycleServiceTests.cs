@@ -15,6 +15,42 @@ public sealed class LifecycleServiceTests
     private static readonly DateOnly Today = new(2026, 11, 10);
 
     [Fact]
+    public async Task SavedOnboarding_RequiresManagerAndChecklistBeforeCreatingEmployee()
+    {
+        var store = new FakeHrStore();
+        var manager = new FullTimeEmployee { Position = new Position { SeniorityLevel = PositionSeniorityLevels.Manager } };
+        store.Employees.Add(manager);
+        var service = Service(store);
+        var token = CancellationToken.None;
+        var draft = await service.StartOnboardingProcessAsync(
+            new(Onboarding(), true, [new("Chuẩn bị tài khoản", true)]), token);
+        Assert.Single(store.Employees);
+
+        var waiting = await service.RequestManagerApprovalAsync(draft.ProcessId, new(draft.Version), token);
+        await service.ReviewProcessAsync(draft.ProcessId, manager.EmployeeId,
+            new(ManagerApproval.NeedMoreInfo, "Kiểm tra hồ sơ", waiting.Version), token);
+        var needsCorrection = await service.GetProcessDetailsAsync(draft.ProcessId, token);
+        Assert.False(needsCorrection.ManagerApproved);
+        var sentAgain = await service.RequestManagerApprovalAsync(draft.ProcessId, new(needsCorrection.Version), token);
+        await service.ReviewProcessAsync(draft.ProcessId, manager.EmployeeId,
+            new(ManagerApproval.Approved, null, sentAgain.Version), token);
+        var approved = await service.GetProcessDetailsAsync(draft.ProcessId, token);
+        Assert.True(approved.ManagerApproved);
+        Assert.False(approved.CanComplete);
+        var error = await Assert.ThrowsAsync<HrException>(() =>
+            service.CompleteOnboardingProcessAsync(draft.ProcessId, new(approved.Version), token));
+        Assert.Equal("ChecklistIncomplete", error.Code);
+        Assert.Single(store.Employees);
+
+        var ready = await service.UpdateOnboardingChecklistAsync(draft.ProcessId, approved.Checklist[0].ItemId,
+            new(true, null, approved.Version), token);
+        var result = await service.CompleteOnboardingProcessAsync(draft.ProcessId, new(ready.Version), token);
+        Assert.Equal(result.EmployeeId, Assert.Single(store.History).EmployeeId);
+        Assert.Equal(LifecycleStatuses.Completed, Assert.Single(store.Processes).Status);
+        Assert.Null((await service.GetProcessDetailsAsync(draft.ProcessId, token)).Draft);
+    }
+
+    [Fact]
     public async Task Onboarding_PartTimeCreatesSubtypeAndWorkHistoryInTheSameTransaction()
     {
         var store = new FakeHrStore();
@@ -413,6 +449,17 @@ public sealed class LifecycleServiceTests
 
     private sealed class FakeHrStore : ILifecycleRepository, IEmployeeRepository, IOrgStructureRepository
     {
+        public List<HrProcess> Processes { get; } = [];
+        public Task AddProcessAsync(HrProcess process, CancellationToken ct)
+        {
+            Processes.Add(process);
+            return Task.CompletedTask;
+        }
+        public Task<HrProcess?> GetProcessAsync(Guid id, CancellationToken ct) =>
+            Task.FromResult(Processes.Find(process => process.ProcessId == id));
+        public Task<IReadOnlyList<HrProcess>> ListProcessesAsync(string? type, string? status, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<HrProcess>>(Processes.Where(process =>
+                (type is null || process.ProcessType == type) && (status is null || process.Status == status)).ToArray());
         public List<Employee> Employees { get; } = [];
         public List<EmploymentContract> Contracts { get; } = [];
         public List<WorkHistory> History { get; } = [];
@@ -450,6 +497,11 @@ public sealed class LifecycleServiceTests
         public Task AddOffboardingAsync(OffboardingRecord record, CancellationToken ct)
         {
             record.OffboardingRecordId = Id(Offboardings.Count + 1);
+            if (record.Process is { } process)
+            {
+                process.OffboardingRecordId = record.OffboardingRecordId;
+                Processes.Add(process);
+            }
             Offboardings.Add(record);
             return Task.CompletedTask;
         }

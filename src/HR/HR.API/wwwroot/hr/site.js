@@ -1,30 +1,37 @@
 (() => {
     const toggle = document.querySelector('#nav-toggle');
-    const overlay = document.querySelector('#nav-overlay');
-    const sidebar = document.querySelector('#app-sidebar');
-    const workspace = document.querySelector('.app-workspace');
+    const navigation = document.querySelector('#hr-navigation');
+    const mobileQuery = window.matchMedia('(max-width: 1050px)');
     function setNavigation(open) {
-        const mobile = window.innerWidth <= 900;
+        const mobile = mobileQuery.matches;
         open = mobile && open;
         document.body.classList.toggle('nav-open', open);
         toggle?.setAttribute('aria-expanded', String(open));
-        if (overlay) overlay.hidden = !open;
-        if (sidebar) sidebar.inert = mobile && !open;
-        if (workspace) workspace.inert = open;
-        if (open) sidebar?.querySelector('.is-active')?.focus();
+        toggle?.setAttribute('aria-label', open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
+        if (navigation) navigation.inert = mobile && !open;
     }
     toggle?.addEventListener('click', () => setNavigation(toggle.getAttribute('aria-expanded') !== 'true'));
-    overlay?.addEventListener('click', () => { setNavigation(false); toggle?.focus(); });
+    document.addEventListener('click', event => {
+        if (document.body.classList.contains('nav-open') && !event.target.closest('.app-header')) setNavigation(false);
+    });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && document.body.classList.contains('nav-open')) {
             setNavigation(false);
             toggle?.focus();
         }
     });
-    window.addEventListener('resize', () => setNavigation(document.body.classList.contains('nav-open')));
+    mobileQuery.addEventListener('change', () => {
+        const focusInsideMenu = navigation?.contains(document.activeElement);
+        setNavigation(false);
+        if (mobileQuery.matches && focusInsideMenu) toggle?.focus();
+    });
     setNavigation(false);
     const date = document.querySelector('#today-label');
-    if (date) date.textContent = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
+    if (date) {
+        const now = new Date();
+        date.textContent = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' }).format(now);
+        date.dateTime = new Intl.DateTimeFormat('sv-SE').format(now);
+    }
 
     const tones = new Map([
         ['Đang hoạt động', 'green'], ['Đã chấp thuận', 'green'], ['Đã hoàn tất', 'green'],
