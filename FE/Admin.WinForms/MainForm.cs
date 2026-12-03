@@ -71,7 +71,7 @@ namespace Admin.WinForms
         private void button_Dashboard_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "Dashboard";
+            label_Title.Text = "Bảng điều khiển";
             label_Description.Text = "Tổng quan hoạt động và các chỉ số trọng yếu của hệ thống HR & Payroll.";
             LoadControl(new DashboardControl());
         }
@@ -117,32 +117,32 @@ namespace Admin.WinForms
         private void button_Contract_Work_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "Contract & Work Management";
-            label_Description.Text = "Manage employee contracts, work assignments, and related information.";
+            label_Title.Text = "Quản lý Hợp đồng & Công việc";
+            label_Description.Text = "Quản lý hợp đồng lao động, phân công công việc và các thông tin liên quan.";
             LoadControl(new ContractWorkControl());
         }
 
         private void button_Organization_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "Organization Management";
-            label_Description.Text = "Manage organizational structure, departments, and related information.";
+            label_Title.Text = "Quản lý Cơ cấu tổ chức";
+            label_Description.Text = "Quản lý cơ cấu tổ chức, phòng ban, chức vụ và các thông tin liên quan.";
             LoadControl(new OrganizationManagementControl());
         }
 
         private void button_Attendance_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "Attendance Management";
-            label_Description.Text = "Manage employee attendance records, shifts, and related information.";
+            label_Title.Text = "Quản lý Chấm công";
+            label_Description.Text = "Quản lý dữ liệu chấm công, ca làm việc, đơn từ và báo cáo công.";
             LoadControl(new AttendanceOverviewControl());
         }
 
         private void button_Payroll_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "Payroll Management";
-            label_Description.Text = "Manage employee payroll, salary calculations, and related information.";
+            label_Title.Text = "Quản lý Tính lương";
+            label_Description.Text = "Quản lý bảng lương nhân viên, tính lương và các thông tin liên quan.";
             LoadControl(new PayrollOverviewControl());
         }
 
@@ -157,9 +157,9 @@ namespace Admin.WinForms
         private void button_System_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "System Management";
-            label_Description.Text = "Manage system settings, configurations, and related information.";
-            LoadPlaceholder("System", "Màn hình quản trị hệ thống chưa được tích hợp.");
+            label_Title.Text = "Quản lý Hệ thống";
+            label_Description.Text = "Quản lý cài đặt, cấu hình hệ thống và các thông tin liên quan.";
+            LoadPlaceholder("Hệ thống", "Màn hình quản trị hệ thống chưa được tích hợp.");
         }
         private void LoadPlaceholder(string title, string description)
         {

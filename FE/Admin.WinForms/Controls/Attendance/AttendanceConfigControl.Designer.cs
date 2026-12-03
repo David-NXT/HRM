@@ -112,7 +112,7 @@ namespace Admin.WinForms.Controls.Attendance
             tabPage_Shifts.Padding = new Padding(3);
             tabPage_Shifts.Size = new Size(1799, 831);
             tabPage_Shifts.TabIndex = 0;
-            tabPage_Shifts.Text = "Ca làm việc (Work Shifts)";
+            tabPage_Shifts.Text = "Ca làm việc";
             tabPage_Shifts.UseVisualStyleBackColor = true;
             // 
             // label_ShiftTitle
@@ -133,7 +133,7 @@ namespace Admin.WinForms.Controls.Attendance
             button_ReloadShifts.Name = "button_ReloadShifts";
             button_ReloadShifts.Size = new Size(110, 42);
             button_ReloadShifts.TabIndex = 1;
-            button_ReloadShifts.Text = "Reload";
+            button_ReloadShifts.Text = "Tải lại";
             button_ReloadShifts.UseVisualStyleBackColor = true;
             // 
             // button_AddShift
@@ -236,7 +236,7 @@ namespace Admin.WinForms.Controls.Attendance
             tabPage_Rules.Padding = new Padding(3);
             tabPage_Rules.Size = new Size(1799, 831);
             tabPage_Rules.TabIndex = 1;
-            tabPage_Rules.Text = "Quy định Đi trễ / Về sớm (Attendance Rules)";
+            tabPage_Rules.Text = "Quy định Đi trễ / Về sớm";
             tabPage_Rules.UseVisualStyleBackColor = true;
             // 
             // label_RulesTitle
@@ -257,7 +257,7 @@ namespace Admin.WinForms.Controls.Attendance
             button_ReloadRules.Name = "button_ReloadRules";
             button_ReloadRules.Size = new Size(110, 42);
             button_ReloadRules.TabIndex = 1;
-            button_ReloadRules.Text = "Reload";
+            button_ReloadRules.Text = "Tải lại";
             button_ReloadRules.UseVisualStyleBackColor = true;
             // 
             // button_AddRule
@@ -365,7 +365,7 @@ namespace Admin.WinForms.Controls.Attendance
             tabPage_OT.Padding = new Padding(3);
             tabPage_OT.Size = new Size(1799, 831);
             tabPage_OT.TabIndex = 2;
-            tabPage_OT.Text = "Quy tắc Tăng ca & Hệ số (Overtime Rules)";
+            tabPage_OT.Text = "Quy tắc Tăng ca & Hệ số";
             tabPage_OT.UseVisualStyleBackColor = true;
             // 
             // label_OTTitle
@@ -376,7 +376,7 @@ namespace Admin.WinForms.Controls.Attendance
             label_OTTitle.Name = "label_OTTitle";
             label_OTTitle.Size = new Size(380, 30);
             label_OTTitle.TabIndex = 2;
-            label_OTTitle.Text = "Hệ số Lương Tăng ca (OT Multipliers)";
+            label_OTTitle.Text = "Hệ số Lương Tăng ca (OT)";
             // 
             // button_ReloadOT
             // 
@@ -386,7 +386,7 @@ namespace Admin.WinForms.Controls.Attendance
             button_ReloadOT.Name = "button_ReloadOT";
             button_ReloadOT.Size = new Size(110, 42);
             button_ReloadOT.TabIndex = 1;
-            button_ReloadOT.Text = "Reload";
+            button_ReloadOT.Text = "Tải lại";
             button_ReloadOT.UseVisualStyleBackColor = true;
             // 
             // button_AddOT

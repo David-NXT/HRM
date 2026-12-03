@@ -82,7 +82,7 @@ namespace Attendance.WinForms.Controls
             tabPage_Leave.Padding = new Padding(25);
             tabPage_Leave.Size = new Size(1792, 752);
             tabPage_Leave.TabIndex = 0;
-            tabPage_Leave.Text = "📝 1. Đơn Xin Nghỉ Phép (Leave)";
+            tabPage_Leave.Text = "📝 1. Đơn Xin Nghỉ Phép";
             tabPage_Leave.UseVisualStyleBackColor = true;
 
             // 

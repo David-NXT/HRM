@@ -274,7 +274,7 @@ namespace Admin.WinForms.Controls.Payroll
             button_Reload.Name = "button_Reload";
             button_Reload.Size = new Size(143, 54);
             button_Reload.TabIndex = 6;
-            button_Reload.Text = "Reload";
+            button_Reload.Text = "Tải lại";
             button_Reload.UseVisualStyleBackColor = true;
             // 
             // listView_Approvals

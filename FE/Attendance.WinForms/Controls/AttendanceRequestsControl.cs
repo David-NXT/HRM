@@ -233,15 +233,15 @@ namespace Attendance.WinForms.Controls
             dtp_OTStart.Value = DateTime.Today.AddHours(17).AddMinutes(30);
             dtp_OTEnd.Value = DateTime.Today.AddHours(20).AddMinutes(30);
 
-            cmb_OTDayType.Items.AddRange(new[] { "WEEKDAY", "WEEKEND", "HOLIDAY" });
+            cmb_OTDayType.Items.AddRange(new[] { "Ngày thường", "Cuối tuần", "Ngày lễ" });
             cmb_OTDayType.SelectedIndex = 0;
 
             cmb_OTDayType.SelectedIndexChanged += (s, e) =>
             {
-                num_OTMultiplier.Value = cmb_OTDayType.SelectedItem?.ToString() switch
+                num_OTMultiplier.Value = cmb_OTDayType.SelectedIndex switch
                 {
-                    "WEEKEND" => 2.0m,
-                    "HOLIDAY" => 3.0m,
+                    1 => 2.0m,
+                    2 => 3.0m,
                     _ => 1.5m
                 };
             };
@@ -287,7 +287,12 @@ namespace Attendance.WinForms.Controls
                 StartTime = TimeOnly.FromDateTime(dtp_OTStart.Value),
                 EndTime = TimeOnly.FromDateTime(dtp_OTEnd.Value),
                 PlannedHours = num_OTHours.Value,
-                DayType = cmb_OTDayType.SelectedItem?.ToString() ?? "WEEKDAY",
+                DayType = cmb_OTDayType.SelectedIndex switch
+                {
+                    1 => "WEEKEND",
+                    2 => "HOLIDAY",
+                    _ => "WEEKDAY"
+                },
                 Multiplier = num_OTMultiplier.Value,
                 IsUnplanned = chk_OTUnplanned.Checked,
                 Reason = txt_OTReason.Text.Trim(),

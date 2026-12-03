@@ -125,7 +125,7 @@
             label_TotalAbsent.Name = "label_TotalAbsent";
             label_TotalAbsent.Size = new Size(99, 37);
             label_TotalAbsent.TabIndex = 7;
-            label_TotalAbsent.Text = "Absent";
+            label_TotalAbsent.Text = "Vắng mặt";
             // 
             // label_NumberAbsent
             // 
@@ -157,7 +157,7 @@
             label_TotalLate.Name = "label_TotalLate";
             label_TotalLate.Size = new Size(67, 37);
             label_TotalLate.TabIndex = 5;
-            label_TotalLate.Text = "Late";
+            label_TotalLate.Text = "Đi trễ";
             // 
             // label_NumberLate
             // 
@@ -189,7 +189,7 @@
             label_TotalPresent.Name = "label_TotalPresent";
             label_TotalPresent.Size = new Size(104, 37);
             label_TotalPresent.TabIndex = 3;
-            label_TotalPresent.Text = "Present";
+            label_TotalPresent.Text = "Có mặt";
             // 
             // label_NumberPresent
             // 
@@ -222,7 +222,7 @@
             label_TotalEmployees.Name = "label_TotalEmployees";
             label_TotalEmployees.Size = new Size(205, 37);
             label_TotalEmployees.TabIndex = 1;
-            label_TotalEmployees.Text = "Total Employees";
+            label_TotalEmployees.Text = "Tổng nhân viên";
             // 
             // label_NumberEmployees
             // 
@@ -254,7 +254,7 @@
             button_Search.Name = "button_Search";
             button_Search.Size = new Size(150, 46);
             button_Search.TabIndex = 4;
-            button_Search.Text = "Search";
+            button_Search.Text = "Tìm kiếm";
             button_Search.UseVisualStyleBackColor = true;
             // 
             // textBox_Search
@@ -262,7 +262,7 @@
             textBox_Search.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             textBox_Search.Location = new Point(964, 20);
             textBox_Search.Name = "textBox_Search";
-            textBox_Search.PlaceholderText = "Search by name or code...";
+            textBox_Search.PlaceholderText = "Tìm theo tên hoặc mã NV...";
             textBox_Search.Size = new Size(662, 39);
             textBox_Search.TabIndex = 3;
             // 
@@ -308,7 +308,7 @@
             button_Print.Name = "button_Print";
             button_Print.Size = new Size(105, 46);
             button_Print.TabIndex = 3;
-            button_Print.Text = "Print";
+            button_Print.Text = "In";
             button_Print.UseVisualStyleBackColor = true;
             // 
             // button_ExportExcel
@@ -318,7 +318,7 @@
             button_ExportExcel.Name = "button_ExportExcel";
             button_ExportExcel.Size = new Size(150, 46);
             button_ExportExcel.TabIndex = 2;
-            button_ExportExcel.Text = "Export Excel";
+            button_ExportExcel.Text = "Xuất Excel";
             button_ExportExcel.UseVisualStyleBackColor = true;
             // 
             // label_List
@@ -329,7 +329,7 @@
             label_List.Name = "label_List";
             label_List.Size = new Size(226, 32);
             label_List.TabIndex = 1;
-            label_List.Text = "Attendance Records";
+            label_List.Text = "Bảng chấm công chi tiết";
             // 
             // listView_Attendance
             // 

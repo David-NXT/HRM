@@ -60,7 +60,7 @@ namespace Admin.WinForms.Controls.Attendance
                 var departments = await Program.AttendanceApi.GetDepartmentsAsync();
 
                 comboBox_Department.Items.Clear();
-                comboBox_Department.Items.Add(new DepartmentDto { Id = Guid.Empty, Name = "All Departments" });
+                comboBox_Department.Items.Add(new DepartmentDto { Id = Guid.Empty, Name = "Tất cả phòng ban" });
 
                 if (departments != null && departments.Count > 0)
                 {
@@ -78,7 +78,7 @@ namespace Admin.WinForms.Controls.Attendance
             {
                 // Fallback nếu API lỗi
                 comboBox_Department.Items.Clear();
-                comboBox_Department.Items.Add(new DepartmentDto { Id = Guid.Empty, Name = "All Departments" });
+                comboBox_Department.Items.Add(new DepartmentDto { Id = Guid.Empty, Name = "Tất cả phòng ban" });
                 comboBox_Department.SelectedIndex = 0;
             }
         }
@@ -197,7 +197,7 @@ namespace Admin.WinForms.Controls.Attendance
             // Department
             comboBox_Department.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox_Department.Items.Clear();
-            comboBox_Department.Items.Add(new DepartmentDto { Id = Guid.Empty, Name = "All Departments" });
+            comboBox_Department.Items.Add(new DepartmentDto { Id = Guid.Empty, Name = "Tất cả phòng ban" });
             comboBox_Department.DisplayMember = "Name";
             comboBox_Department.ValueMember = "Id";
             comboBox_Department.SelectedIndex = 0;
@@ -207,12 +207,12 @@ namespace Admin.WinForms.Controls.Attendance
             comboBox_Status.Items.Clear();
             comboBox_Status.Items.AddRange(new object[]
             {
-                "All Status",
-                "Present",
-                "Late",
-                "Absent",
-                "On Leave",
-                "Pending"
+                "Tất cả trạng thái",
+                "Có mặt",
+                "Đi trễ",
+                "Vắng mặt",
+                "Nghỉ phép",
+                "Chờ duyệt"
             });
             comboBox_Status.SelectedIndex = 0;
         }
@@ -220,7 +220,15 @@ namespace Admin.WinForms.Controls.Attendance
         private AttendanceSearchRequest GetSearchRequest()
         {
             var selectedDepartment = comboBox_Department.SelectedItem as DepartmentDto;
-            string selectedStatus = comboBox_Status.SelectedItem?.ToString() ?? "All Status";
+            string? mappedStatus = comboBox_Status.SelectedItem?.ToString() switch
+            {
+                "Có mặt" => "Present",
+                "Đi trễ" => "Late",
+                "Vắng mặt" => "Absent",
+                "Nghỉ phép" => "On Leave",
+                "Chờ duyệt" => "Pending",
+                _ => null
+            };
 
             return new AttendanceSearchRequest
             {
@@ -230,9 +238,7 @@ namespace Admin.WinForms.Controls.Attendance
                     ? null
                     : selectedDepartment.Id,
 
-                Status = selectedStatus == "All Status"
-                    ? null
-                    : selectedStatus,
+                Status = mappedStatus,
 
                 Keyword = string.IsNullOrWhiteSpace(textBox_Search.Text)
                     ? null
