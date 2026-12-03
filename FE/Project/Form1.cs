@@ -47,7 +47,7 @@ namespace Project
         private async Task LoadInitialDataAsync()
         {
             SetBusy(true, keepHoursEditable: true);
-            SetStatus("Loading employees, projects, and tasks...", Color.FromArgb(70, 80, 95));
+            SetStatus("Đang tải danh sách nhân viên, dự án và công việc...", Color.FromArgb(70, 80, 95));
 
             try
             {
@@ -65,14 +65,14 @@ namespace Project
 
                 if (_employees.Count == 0)
                 {
-                    SetStatus("No active employees were found.", Color.Firebrick);
+                    SetStatus("Không tìm thấy nhân viên đang hoạt động.", Color.Firebrick);
                     ClearTimesheets();
                     return;
                 }
 
                 UpdateProjectOptions();
                 await LoadTimesheetsAsync();
-                SetStatus("Select a date, project, task, and hours to submit a timesheet.", Color.FromArgb(70, 80, 95));
+                SetStatus("Chọn ngày, dự án, công việc và số giờ để gửi bảng chấm công.", Color.FromArgb(70, 80, 95));
             }
             catch (HttpRequestException ex)
             {
@@ -82,7 +82,7 @@ namespace Project
             catch (JsonException)
             {
                 _suspendSelectionEvents = false;
-                ShowError("The server returned invalid data. Please refresh.");
+                ShowError("Máy chủ trả về dữ liệu không hợp lệ. Vui lòng tải lại.");
             }
             catch (InvalidDataException ex)
             {
@@ -92,7 +92,7 @@ namespace Project
             catch (TaskCanceledException)
             {
                 _suspendSelectionEvents = false;
-                ShowError("Loading data timed out. Please try again.");
+                ShowError("Tải dữ liệu quá thời gian. Vui lòng thử lại.");
             }
             finally
             {
@@ -125,7 +125,7 @@ namespace Project
 
             if (employee is not null && availableProjects.Count == 0)
             {
-                SetStatus("This employee is not assigned to an active project.", Color.FromArgb(180, 110, 0));
+                SetStatus("Nhân viên này chưa được phân công vào dự án đang hoạt động nào.", Color.FromArgb(180, 110, 0));
             }
         }
 
@@ -171,7 +171,7 @@ namespace Project
                 }
 
                 lvTimesheets.EndUpdate();
-                lblSummary.Text = $"Timesheets: {timesheets.Count}";
+                lblSummary.Text = $"Bảng chấm công: {timesheets.Count}";
             }
             catch (HttpRequestException ex)
             {
@@ -179,7 +179,7 @@ namespace Project
             }
             catch (JsonException)
             {
-                ShowError("Could not load timesheets. Please refresh.");
+                ShowError("Không tải được bảng chấm công. Vui lòng tải lại.");
             }
             catch (InvalidDataException ex)
             {
@@ -187,7 +187,7 @@ namespace Project
             }
             catch (TaskCanceledException)
             {
-                ShowError("Loading timesheets timed out. Please try again.");
+                ShowError("Tải bảng chấm công quá thời gian. Vui lòng thử lại.");
             }
         }
 
@@ -198,7 +198,7 @@ namespace Project
             var task = cmbTask.SelectedItem as TaskDto;
             if (employee is null || project is null || task is null)
             {
-                ShowError("Select a valid employee, project, and task.");
+                ShowError("Vui lòng chọn nhân viên, dự án và công việc hợp lệ.");
                 return;
             }
 
@@ -208,13 +208,13 @@ namespace Project
                 && string.Equals(item.Status, "Active", StringComparison.OrdinalIgnoreCase));
             if (member is null)
             {
-                ShowError("The employee is not assigned to the selected project.");
+                ShowError("Nhân viên chưa được phân công vào dự án đã chọn.");
                 return;
             }
 
             if (!TryParseHours(txtHours.Text, out var hoursWorked))
             {
-                ShowError("Hours must be greater than 0 and no more than 24. Use a period or comma for decimals.");
+                ShowError("Số giờ phải lớn hơn 0 và không quá 24. Dùng dấu chấm hoặc dấu phẩy cho phần thập phân.");
                 txtHours.Focus();
                 txtHours.SelectAll();
                 return;
@@ -223,32 +223,32 @@ namespace Project
             var workDate = DateOnly.FromDateTime(dtpWorkDate.Value);
 
             SetBusy(true);
-            lblAttendanceHours.Text = "Checking...";
-            SetStatus("Verifying attendance records...", Color.FromArgb(70, 80, 95));
+            lblAttendanceHours.Text = "Đang kiểm tra...";
+            SetStatus("Đang xác minh dữ liệu chấm công...", Color.FromArgb(70, 80, 95));
             try
             {
                 var attendance = await _attendanceApi.GetWorkHoursAsync(employee.EmployeeId, workDate);
                 if (attendance is null || attendance.RecordCount == 0)
                 {
-                    lblAttendanceHours.Text = "No records found";
-                    SetStatus("Submission rejected: no attendance records were found for this date.", Color.Firebrick);
+                    lblAttendanceHours.Text = "Không tìm thấy dữ liệu";
+                    SetStatus("Không thể gửi: không tìm thấy dữ liệu chấm công trong ngày đã chọn.", Color.Firebrick);
                     return;
                 }
 
                 if (attendance.EmployeeId != employee.EmployeeId || attendance.Date != workDate)
                 {
-                    throw new InvalidDataException("The attendance record does not match the selected employee or date.");
+                    throw new InvalidDataException("Dữ liệu chấm công không khớp với nhân viên hoặc ngày đã chọn.");
                 }
 
-                lblAttendanceHours.Text = $"{attendance.TotalWorkHours:0.##} hours";
+                lblAttendanceHours.Text = $"{attendance.TotalWorkHours:0.##} giờ";
                 if (hoursWorked != attendance.TotalWorkHours)
                 {
                     SetStatus(
-                        $"Submission rejected: {hoursWorked:0.##} hours were entered, but attendance records {attendance.TotalWorkHours:0.##} hours.",
+                        $"Không thể gửi: bạn đã nhập {hoursWorked:0.##} giờ, nhưng dữ liệu chấm công ghi nhận {attendance.TotalWorkHours:0.##} giờ.",
                         Color.Firebrick);
                     MessageBox.Show(
-                        $"Entered hours ({hoursWorked:0.##}) do not match attendance ({attendance.TotalWorkHours:0.##}).",
-                        "Timesheet Submission Failed",
+                        $"Số giờ đã nhập ({hoursWorked:0.##}) không khớp với dữ liệu chấm công ({attendance.TotalWorkHours:0.##}).",
+                        "Gửi bảng chấm công thất bại",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
@@ -265,10 +265,10 @@ namespace Project
                         : txtDescription.Text.Trim()
                 });
 
-                SetStatus("Timesheet submitted successfully. The hours match attendance records.", Color.DarkGreen);
+                SetStatus("Đã gửi bảng chấm công. Số giờ khớp với dữ liệu chấm công.", Color.DarkGreen);
                 MessageBox.Show(
-                    "Timesheet submitted successfully.",
-                    "Success",
+                    "Đã gửi bảng chấm công thành công.",
+                    "Thành công",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 txtDescription.Clear();
@@ -280,7 +280,7 @@ namespace Project
             }
             catch (JsonException)
             {
-                ShowError("The response data is invalid. Please refresh.");
+                ShowError("Dữ liệu phản hồi không hợp lệ. Vui lòng tải lại.");
             }
             catch (InvalidDataException ex)
             {
@@ -288,7 +288,7 @@ namespace Project
             }
             catch (TaskCanceledException)
             {
-                ShowError("Submitting the timesheet timed out. Please try again.");
+                ShowError("Gửi bảng chấm công quá thời gian. Vui lòng thử lại.");
             }
             finally
             {
@@ -298,7 +298,7 @@ namespace Project
 
         private void ResetAttendanceStatus()
         {
-            lblAttendanceHours.Text = "Not checked";
+            lblAttendanceHours.Text = "Chưa kiểm tra";
         }
 
         private static bool TryParseHours(string input, out decimal hours)
@@ -316,7 +316,7 @@ namespace Project
         private void ClearTimesheets()
         {
             lvTimesheets.Items.Clear();
-            lblSummary.Text = "Timesheets: 0";
+            lblSummary.Text = "Bảng chấm công: 0";
         }
 
         private void SetBusy(bool busy, bool keepHoursEditable = false)
@@ -341,9 +341,9 @@ namespace Project
         private static string GetStatusLabel(string status) => status switch
         {
             var value when string.Equals(value, "Pending", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(value, "SUBMITTED", StringComparison.OrdinalIgnoreCase) => "Pending",
-            var value when string.Equals(value, "Approved", StringComparison.OrdinalIgnoreCase) => "Approved",
-            var value when string.Equals(value, "Rejected", StringComparison.OrdinalIgnoreCase) => "Rejected",
+                || string.Equals(value, "SUBMITTED", StringComparison.OrdinalIgnoreCase) => "Chờ duyệt",
+            var value when string.Equals(value, "Approved", StringComparison.OrdinalIgnoreCase) => "Đã duyệt",
+            var value when string.Equals(value, "Rejected", StringComparison.OrdinalIgnoreCase) => "Từ chối",
             _ => status
         };
 
@@ -351,12 +351,12 @@ namespace Project
         {
             var message = exception.StatusCode switch
             {
-                HttpStatusCode.BadRequest => $"Invalid timesheet submission.\n{exception.Message}",
-                HttpStatusCode.Conflict => $"The timesheet was rejected because it is invalid or does not match attendance.\n{exception.Message}",
-                HttpStatusCode.NotFound => $"Required data was not found.\n{exception.Message}",
-                HttpStatusCode.ServiceUnavailable => "The attendance or timesheet service is unavailable. The timesheet was not submitted.",
-                null => "Could not connect to the server. Check your connection and try again.",
-                _ => $"The request could not be completed.\n{exception.Message}"
+                HttpStatusCode.BadRequest => $"Yêu cầu gửi bảng chấm công không hợp lệ.\n{exception.Message}",
+                HttpStatusCode.Conflict => $"Bảng chấm công bị từ chối vì dữ liệu không hợp lệ hoặc không khớp với dữ liệu chấm công.\n{exception.Message}",
+                HttpStatusCode.NotFound => $"Không tìm thấy dữ liệu cần thiết.\n{exception.Message}",
+                HttpStatusCode.ServiceUnavailable => "Dịch vụ chấm công hoặc bảng chấm công hiện không khả dụng. Bảng chấm công chưa được gửi.",
+                null => "Không thể kết nối đến máy chủ. Hãy kiểm tra kết nối và thử lại.",
+                _ => $"Không thể hoàn tất yêu cầu.\n{exception.Message}"
             };
             ShowError(message);
         }
@@ -364,7 +364,7 @@ namespace Project
         private void ShowError(string message)
         {
             SetStatus(message, Color.Firebrick);
-            MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

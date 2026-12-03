@@ -149,8 +149,8 @@ namespace Admin.WinForms
         private void button_Project_Click(object sender, EventArgs e)
         {
             ActivateButton((Button)sender);
-            label_Title.Text = "Project Management";
-            label_Description.Text = "Manage projects, tasks, timesheets, and approved labor costs.";
+            label_Title.Text = "Quản lý dự án";
+            label_Description.Text = "Quản lý dự án, công việc, bảng chấm công và chi phí nhân công đã duyệt.";
             LoadControl(new ProjectOverviewControl());
         }
 

@@ -147,26 +147,71 @@ internal static class ProjectUi
 
     internal static string Status(string? status) => status?.Trim().ToLowerInvariant() switch
     {
-        "đang chạy" => "Active",
-        "đang làm" or "inprogress" => "In Progress",
-        "hoàn thành" or "done" => "Completed",
-        "chưa bắt đầu" => "Not Started",
-        "chờ duyệt" or "submitted" => "Pending",
-        "approved" or "đã duyệt" => "Approved",
-        "từ chối" => "Rejected",
-        "lập kế hoạch" => "Planning",
-        "tạm dừng" => "On Hold",
+        "active" or "running" or "đang chạy" or "đang thực hiện" => "Đang thực hiện",
+        "in progress" or "inprogress" or "đang làm" => "Đang làm",
+        "completed" or "hoàn thành" or "done" => "Hoàn thành",
+        "not started" or "chưa bắt đầu" => "Chưa bắt đầu",
+        "pending" or "chờ duyệt" or "submitted" => "Chờ duyệt",
+        "approved" or "đã duyệt" => "Đã duyệt",
+        "rejected" or "từ chối" => "Từ chối",
+        "planning" or "lập kế hoạch" => "Lập kế hoạch",
+        "on hold" or "tạm dừng" => "Tạm dừng",
         null or "" => "—",
         _ => status.Trim()
     };
 
     internal static string Priority(string? priority) => priority?.Trim().ToLowerInvariant() switch
     {
+        "high" or "cao" => "Cao",
+        "medium" or "trung bình" => "Trung bình",
+        "low" or "thấp" => "Thấp",
+        null or "" => "—",
+        _ => priority.Trim()
+    };
+
+    internal static string ApiStatus(string? status) => status?.Trim().ToLowerInvariant() switch
+    {
+        "đang thực hiện" => "Active",
+        "đang làm" => "In Progress",
+        "hoàn thành" => "Completed",
+        "chưa bắt đầu" => "Pending",
+        "chờ duyệt" => "Pending",
+        "đã duyệt" => "Approved",
+        "từ chối" => "Rejected",
+        "lập kế hoạch" => "Planning",
+        "tạm dừng" => "On Hold",
+        "đang tham gia" => "Active",
+        "ngừng tham gia" => "Inactive",
+        "tạm nghỉ" => "On Leave",
+        null or "" => "",
+        _ => status.Trim()
+    };
+
+    internal static string ApiPriority(string? priority) => priority?.Trim().ToLowerInvariant() switch
+    {
         "cao" => "High",
         "trung bình" => "Medium",
         "thấp" => "Low",
-        null or "" => "—",
+        null or "" => "",
         _ => priority.Trim()
+    };
+
+    internal static string MemberStatus(string? status) => status?.Trim().ToLowerInvariant() switch
+    {
+        "active" or "đang tham gia" => "Đang tham gia",
+        "inactive" or "ngừng tham gia" => "Ngừng tham gia",
+        "on leave" or "tạm nghỉ" => "Tạm nghỉ",
+        _ => status ?? "—"
+    };
+
+    internal static string TaskStatus(string? status) => status?.Trim().ToLowerInvariant() switch
+    {
+        "pending" or "not started" or "chưa bắt đầu" => "Chưa bắt đầu",
+        "in progress" or "inprogress" or "doing" or "đang làm" => "Đang làm",
+        "completed" or "done" or "hoàn thành" => "Hoàn thành",
+        "on hold" or "tạm dừng" => "Tạm dừng",
+        null or "" => "—",
+        _ => status.Trim()
     };
 
     internal static string Money(decimal amount) =>

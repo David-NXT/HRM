@@ -17,7 +17,7 @@ internal sealed class ProjectEditorDialog : Form
 
     internal ProjectEditorDialog(ProjectDto? project)
     {
-        Text = project is null ? "Add Project" : "Edit Project";
+        Text = project is null ? "Thêm dự án" : "Cập nhật dự án";
         ProjectDialogLayout.Initialize(this, 540, 450);
         _name.Text = project?.ProjectName ?? string.Empty;
         _description.Text = project?.Description ?? string.Empty;
@@ -27,8 +27,8 @@ internal sealed class ProjectEditorDialog : Form
         _endDate.Value = project?.EndDate?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
         _endDate.ShowCheckBox = true;
         _endDate.Checked = project?.EndDate.HasValue ?? false;
-        _status.Items.AddRange(["Planning", "Active", "In Progress", "Completed", "On Hold"]);
-        _status.SelectedItem = project?.Status;
+        _status.Items.AddRange(["Lập kế hoạch", "Đang thực hiện", "Đang làm", "Hoàn thành", "Tạm dừng"]);
+        _status.SelectedItem = ProjectUi.Status(project?.Status);
         if (_status.SelectedIndex < 0)
         {
             _status.SelectedIndex = 0;
@@ -39,12 +39,12 @@ internal sealed class ProjectEditorDialog : Form
         _budget.Value = Math.Clamp(project?.Budget ?? 0, _budget.Minimum, _budget.Maximum);
 
         var fields = ProjectDialogLayout.CreateFields();
-        ProjectDialogLayout.AddField(fields, 0, "Project Name", _name);
-        ProjectDialogLayout.AddField(fields, 1, "Description", _description);
-        ProjectDialogLayout.AddField(fields, 2, "Start Date", _startDate);
-        ProjectDialogLayout.AddField(fields, 3, "End Date", _endDate);
-        ProjectDialogLayout.AddField(fields, 4, "Status", _status);
-        ProjectDialogLayout.AddField(fields, 5, "Budget", _budget);
+        ProjectDialogLayout.AddField(fields, 0, "Tên dự án", _name);
+        ProjectDialogLayout.AddField(fields, 1, "Mô tả", _description);
+        ProjectDialogLayout.AddField(fields, 2, "Ngày bắt đầu", _startDate);
+        ProjectDialogLayout.AddField(fields, 3, "Ngày kết thúc", _endDate);
+        ProjectDialogLayout.AddField(fields, 4, "Trạng thái", _status);
+        ProjectDialogLayout.AddField(fields, 5, "Ngân sách", _budget);
         ProjectDialogLayout.Attach(this, fields, 6);
         ProjectDialogLayout.AddButtons(this, Save);
     }
@@ -53,17 +53,17 @@ internal sealed class ProjectEditorDialog : Form
     {
         if (string.IsNullOrWhiteSpace(_name.Text))
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter a project name.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng nhập tên dự án.");
             return;
         }
         if (!_endDate.Checked)
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter the project end date.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng chọn ngày kết thúc dự án.");
             return;
         }
         if (_endDate.Value.Date < _startDate.Value.Date)
         {
-            ProjectDialogLayout.ShowValidation(this, "The end date cannot be earlier than the start date.");
+            ProjectDialogLayout.ShowValidation(this, "Ngày kết thúc không được trước ngày bắt đầu.");
             return;
         }
         Project = new ProjectDto
@@ -72,7 +72,7 @@ internal sealed class ProjectEditorDialog : Form
             Description = string.IsNullOrWhiteSpace(_description.Text) ? null : _description.Text.Trim(),
             StartDate = DateOnly.FromDateTime(_startDate.Value),
             EndDate = DateOnly.FromDateTime(_endDate.Value),
-            Status = _status.SelectedItem?.ToString() ?? "Planning",
+            Status = ProjectUi.ApiStatus(_status.SelectedItem?.ToString() ?? "Lập kế hoạch"),
             Budget = _budget.Value
         };
         DialogResult = DialogResult.OK;
@@ -95,7 +95,7 @@ internal sealed class TaskEditorDialog : Form
     internal TaskEditorDialog(Guid projectId, TaskDto? task)
     {
         _projectId = projectId;
-        Text = task is null ? "Add Task" : "Edit Task";
+        Text = task is null ? "Thêm công việc" : "Cập nhật công việc";
         ProjectDialogLayout.Initialize(this, 540, 460);
         _name.Text = task?.TaskName ?? string.Empty;
         _description.Text = task?.Description ?? string.Empty;
@@ -105,26 +105,26 @@ internal sealed class TaskEditorDialog : Form
         _dueDate.Value = task?.DueDate?.Date ?? DateTime.Today;
         _dueDate.ShowCheckBox = true;
         _dueDate.Checked = task?.DueDate.HasValue ?? false;
-        _status.Items.AddRange(["Pending", "In Progress", "Completed", "On Hold"]);
-        _status.SelectedItem = task?.Status;
+        _status.Items.AddRange(["Chưa bắt đầu", "Đang làm", "Hoàn thành", "Tạm dừng"]);
+        _status.SelectedItem = ProjectUi.TaskStatus(task?.Status);
         if (_status.SelectedIndex < 0)
         {
             _status.SelectedIndex = 0;
         }
-        _priority.Items.AddRange(["High", "Medium", "Low"]);
-        _priority.SelectedItem = task?.Priority;
+        _priority.Items.AddRange(["Cao", "Trung bình", "Thấp"]);
+        _priority.SelectedItem = ProjectUi.Priority(task?.Priority);
         if (_priority.SelectedIndex < 0)
         {
             _priority.SelectedIndex = 1;
         }
 
         var fields = ProjectDialogLayout.CreateFields();
-        ProjectDialogLayout.AddField(fields, 0, "Task Name", _name);
-        ProjectDialogLayout.AddField(fields, 1, "Description", _description);
-        ProjectDialogLayout.AddField(fields, 2, "Start Date", _startDate);
-        ProjectDialogLayout.AddField(fields, 3, "Due Date", _dueDate);
-        ProjectDialogLayout.AddField(fields, 4, "Status", _status);
-        ProjectDialogLayout.AddField(fields, 5, "Priority", _priority);
+        ProjectDialogLayout.AddField(fields, 0, "Tên công việc", _name);
+        ProjectDialogLayout.AddField(fields, 1, "Mô tả", _description);
+        ProjectDialogLayout.AddField(fields, 2, "Ngày bắt đầu", _startDate);
+        ProjectDialogLayout.AddField(fields, 3, "Hạn hoàn thành", _dueDate);
+        ProjectDialogLayout.AddField(fields, 4, "Trạng thái", _status);
+        ProjectDialogLayout.AddField(fields, 5, "Mức ưu tiên", _priority);
         ProjectDialogLayout.Attach(this, fields, 6);
         ProjectDialogLayout.AddButtons(this, Save);
     }
@@ -133,12 +133,12 @@ internal sealed class TaskEditorDialog : Form
     {
         if (string.IsNullOrWhiteSpace(_name.Text))
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter a task name.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng nhập tên công việc.");
             return;
         }
         if (_dueDate.Checked && _dueDate.Value.Date < _startDate.Value.Date)
         {
-            ProjectDialogLayout.ShowValidation(this, "The due date cannot be earlier than the start date.");
+            ProjectDialogLayout.ShowValidation(this, "Hạn hoàn thành không được trước ngày bắt đầu.");
             return;
         }
         Task = new TaskDto
@@ -147,8 +147,8 @@ internal sealed class TaskEditorDialog : Form
             Description = string.IsNullOrWhiteSpace(_description.Text) ? null : _description.Text.Trim(),
             StartDate = _startDate.Value.Date,
             DueDate = _dueDate.Checked ? _dueDate.Value.Date : null,
-            Status = _status.SelectedItem?.ToString() ?? "Pending",
-            Priority = _priority.SelectedItem?.ToString() ?? "Medium",
+            Status = ProjectUi.ApiStatus(_status.SelectedItem?.ToString() ?? "Chưa bắt đầu"),
+            Priority = ProjectUi.ApiPriority(_priority.SelectedItem?.ToString() ?? "Trung bình"),
             ProjectId = _projectId
         };
         DialogResult = DialogResult.OK;
@@ -184,16 +184,16 @@ internal sealed class ProjectMemberEditorDialog : Form
     {
         _projectId = project.ProjectId;
         _projectEndDate = project.EndDate
-            ?? throw new ArgumentException("Project end date is required.", nameof(project));
+            ?? throw new ArgumentException("Dự án cần có ngày kết thúc.", nameof(project));
         _isNewMember = member is null;
         _roles = roles;
         _loadEmployees = loadEmployees;
-        Text = _isNewMember ? "Add Project Member" : "Edit Project Member";
+        Text = _isNewMember ? "Thêm thành viên dự án" : "Cập nhật thành viên dự án";
         ProjectDialogLayout.Initialize(this, 540, _isNewMember ? 510 : 560);
         _employeeId.Text = member?.EmployeeId.ToString() ?? string.Empty;
-        _employeeId.PlaceholderText = "Employee code or GUID";
+        _employeeId.PlaceholderText = "Mã nhân viên hoặc GUID";
         _employeeId.ReadOnly = !_isNewMember;
-        _roleName.PlaceholderText = "Type a role name";
+        _roleName.PlaceholderText = "Nhập tên vai trò";
         _roleName.MaxLength = 100;
         _roleName.Text = member?.RoleName ?? string.Empty;
         _newRoleCoefficient.DecimalPlaces = 4;
@@ -216,8 +216,8 @@ internal sealed class ProjectMemberEditorDialog : Form
         };
         _leaveDate.Value = member?.LeaveDate?.Date
             ?? _projectEndDate.ToDateTime(TimeOnly.MinValue);
-        _status.Items.AddRange(["Active", "Inactive", "On Leave"]);
-        _status.SelectedItem = member?.Status;
+        _status.Items.AddRange(["Đang tham gia", "Ngừng tham gia", "Tạm nghỉ"]);
+        _status.SelectedItem = ProjectUi.MemberStatus(member?.Status);
         if (_status.SelectedIndex < 0)
         {
             _status.SelectedIndex = 0;
@@ -227,21 +227,21 @@ internal sealed class ProjectMemberEditorDialog : Form
         ProjectDialogLayout.AddField(
             fields,
             0,
-            "Employee Code or GUID",
+            "Mã nhân viên hoặc GUID",
             ProjectDialogLayout.CreateBrowseField(_employeeId, BrowseEmployees, _isNewMember));
-        ProjectDialogLayout.AddField(fields, 1, "Project Role", _roleName);
+        ProjectDialogLayout.AddField(fields, 1, "Vai trò dự án", _roleName);
         _newRoleCoefficientLabel = ProjectDialogLayout.AddField(
             fields,
             2,
-            "Role Coefficient",
+            "Hệ số vai trò",
             _newRoleCoefficient);
-        ProjectDialogLayout.AddField(fields, 3, "Join Date", _joinDate);
-        ProjectDialogLayout.AddField(fields, 4, "Leave Date", _leaveDate);
-        ProjectDialogLayout.AddField(fields, 5, "Status", _status);
-        ProjectDialogLayout.AddField(fields, 6, _isNewMember ? "Hourly Rate" : "New Rate (0 = skip)", _hourlyRate);
+        ProjectDialogLayout.AddField(fields, 3, "Ngày tham gia", _joinDate);
+        ProjectDialogLayout.AddField(fields, 4, "Ngày kết thúc", _leaveDate);
+        ProjectDialogLayout.AddField(fields, 5, "Trạng thái", _status);
+        ProjectDialogLayout.AddField(fields, 6, _isNewMember ? "Đơn giá theo giờ" : "Đơn giá mới (0 = bỏ qua)", _hourlyRate);
         if (!_isNewMember)
         {
-            ProjectDialogLayout.AddField(fields, 7, "Rate Effective Date", _hourlyRateEffectiveFrom);
+            ProjectDialogLayout.AddField(fields, 7, "Ngày áp dụng đơn giá", _hourlyRateEffectiveFrom);
         }
         _roleName.TextChanged += (_, _) => UpdateNewRoleCoefficientVisibility(fields);
         UpdateNewRoleCoefficientVisibility(fields);
@@ -256,7 +256,7 @@ internal sealed class ProjectMemberEditorDialog : Form
             var employees = await _loadEmployees();
             var employeeId = ProjectLookupDialog.Select(
                 this,
-                "Select Employee",
+                "Chọn nhân viên",
                 employees
                     .OrderBy(employee => employee.FullName, StringComparer.OrdinalIgnoreCase)
                     .Select(employee => new ProjectLookupItem(
@@ -264,7 +264,7 @@ internal sealed class ProjectMemberEditorDialog : Form
                         employee.EmployeeId,
                         employee.EmployeeCode,
                         employee.FullName,
-                        "Active employee")));
+                        "Nhân viên đang hoạt động")));
             if (employeeId.HasValue)
             {
                 _employeeId.Text = employeeId.Value.ToString();
@@ -275,16 +275,16 @@ internal sealed class ProjectMemberEditorDialog : Form
             ProjectDialogLayout.ShowValidation(
                 this,
                 ex.StatusCode == HttpStatusCode.ServiceUnavailable
-                    ? "The HR employee directory is unavailable."
-                    : "Could not load employees. Check the HR API and try again.");
+                    ? "Danh bạ nhân viên hiện không khả dụng."
+                    : "Không tải được danh sách nhân viên. Hãy kiểm tra API nhân sự và thử lại.");
         }
         catch (JsonException)
         {
-            ProjectDialogLayout.ShowValidation(this, "The HR employee directory returned invalid data.");
+            ProjectDialogLayout.ShowValidation(this, "Danh bạ nhân viên trả về dữ liệu không hợp lệ.");
         }
         catch (TaskCanceledException)
         {
-            ProjectDialogLayout.ShowValidation(this, "Loading employees timed out. Please try again.");
+            ProjectDialogLayout.ShowValidation(this, "Tải danh sách nhân viên quá thời gian. Vui lòng thử lại.");
         }
     }
 
@@ -292,20 +292,20 @@ internal sealed class ProjectMemberEditorDialog : Form
     {
         if (string.IsNullOrWhiteSpace(EmployeeIdentifier))
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter an employee code or GUID.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng nhập mã nhân viên hoặc GUID.");
             return;
         }
         var roleName = _roleName.Text.Trim();
         if (string.IsNullOrWhiteSpace(roleName))
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter a project role.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng nhập vai trò dự án.");
             return;
         }
         var existingRole = _roles.FirstOrDefault(role =>
             string.Equals(role.RoleName, roleName, StringComparison.OrdinalIgnoreCase));
         if (_isNewMember && _hourlyRate.Value <= 0)
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter an hourly rate greater than 0.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng nhập đơn giá theo giờ lớn hơn 0.");
             return;
         }
         if (_leaveDate.Value.Date < _joinDate.Value.Date ||
@@ -313,14 +313,14 @@ internal sealed class ProjectMemberEditorDialog : Form
         {
             ProjectDialogLayout.ShowValidation(
                 this,
-                "The leave date must be on or after the join date and no later than the project end date.");
+                "Ngày kết thúc phải bằng hoặc sau ngày tham gia và không được sau ngày kết thúc dự án.");
             return;
         }
         if (!_isNewMember && _hourlyRate.Value > 0 &&
             (_hourlyRateEffectiveFrom.Value.Date < _joinDate.Value.Date ||
              _hourlyRateEffectiveFrom.Value.Date > _leaveDate.Value.Date))
         {
-            ProjectDialogLayout.ShowValidation(this, "The rate effective date must fall within the member's date range.");
+            ProjectDialogLayout.ShowValidation(this, "Ngày áp dụng đơn giá phải nằm trong thời gian tham gia dự án.");
             return;
         }
         Member = new ProjectMemberDto
@@ -333,7 +333,7 @@ internal sealed class ProjectMemberEditorDialog : Form
             NewRoleCoefficient = existingRole is null ? _newRoleCoefficient.Value : null,
             JoinDate = _joinDate.Value.Date,
             LeaveDate = _leaveDate.Value.Date,
-            Status = _status.SelectedItem?.ToString() ?? "Active",
+            Status = ProjectUi.ApiStatus(_status.SelectedItem?.ToString() ?? "Đang tham gia"),
             InitialHourlyRate = _isNewMember || _hourlyRate.Value > 0 ? _hourlyRate.Value : null,
             HourlyRateEffectiveFrom = !_isNewMember && _hourlyRate.Value > 0
                 ? _hourlyRateEffectiveFrom.Value.Date
@@ -380,7 +380,7 @@ internal sealed class TimesheetEditorDialog : Form
     {
         _task = task;
         _sheet = sheet;
-        Text = sheet is null ? "Add Timesheet" : "Edit Timesheet";
+        Text = sheet is null ? "Thêm bảng chấm công" : "Cập nhật bảng chấm công";
         ProjectDialogLayout.Initialize(this, 540, sheet is null ? 350 : 300);
         _workDate.Value = sheet?.WorkDate.Date ?? DateTime.Today;
         _hours.DecimalPlaces = 2;
@@ -413,15 +413,15 @@ internal sealed class TimesheetEditorDialog : Form
             ProjectDialogLayout.AddField(
                 fields,
                 row++,
-                "Project Member",
+                "Thành viên dự án",
                 ProjectDialogLayout.CreateBrowseField(
                     _member,
                     (_, _) => BrowseProjectMembers(members, employeeDirectory),
                     enabled: members.Count > 0));
         }
-        ProjectDialogLayout.AddField(fields, row++, "Work Date", _workDate);
-        ProjectDialogLayout.AddField(fields, row++, "Hours Worked", _hours);
-        ProjectDialogLayout.AddField(fields, row, "Notes", _description);
+        ProjectDialogLayout.AddField(fields, row++, "Ngày làm", _workDate);
+        ProjectDialogLayout.AddField(fields, row++, "Số giờ làm", _hours);
+        ProjectDialogLayout.AddField(fields, row, "Ghi chú", _description);
         ProjectDialogLayout.Attach(this, fields, row + 1);
         ProjectDialogLayout.AddButtons(this, Save);
     }
@@ -438,9 +438,9 @@ internal sealed class TimesheetEditorDialog : Form
                 member.EmployeeId,
                 employeeDirectory?.GetValueOrDefault(member.EmployeeId)?.EmployeeCode ?? ProjectUi.ShortId(member.EmployeeId),
                 employeeDirectory?.GetValueOrDefault(member.EmployeeId)?.FullName ?? ProjectUi.ShortId(member.EmployeeId),
-                $"{member.RoleName} - {member.Status}"))
+                $"{member.RoleName} - {ProjectUi.MemberStatus(member.Status)}"))
             .ToList();
-        var projectMemberId = ProjectLookupDialog.Select(this, "Select Project Member", choices);
+        var projectMemberId = ProjectLookupDialog.Select(this, "Chọn thành viên dự án", choices);
         if (!projectMemberId.HasValue)
         {
             return;
@@ -463,7 +463,7 @@ internal sealed class TimesheetEditorDialog : Form
         {
             if (_task is null || _member.SelectedItem is not MemberChoice member)
             {
-                ProjectDialogLayout.ShowValidation(this, "Select a project member.");
+                ProjectDialogLayout.ShowValidation(this, "Vui lòng chọn thành viên dự án.");
                 return;
             }
             Request = new CreateTimesheetRequest
@@ -500,14 +500,14 @@ internal sealed class ApproverIdDialog : Form
     internal ApproverIdDialog(Func<Task<List<EmployeeDirectoryDto>>> loadEmployees)
     {
         _loadEmployees = loadEmployees;
-        Text = "Timesheet Approver";
+        Text = "Người duyệt bảng chấm công";
         ProjectDialogLayout.Initialize(this, 500, 170);
-        _approverId.PlaceholderText = "Employee code, e.g. E2E1025";
+        _approverId.PlaceholderText = "Mã nhân viên, ví dụ: E2E1025";
         var fields = ProjectDialogLayout.CreateFields();
         ProjectDialogLayout.AddField(
             fields,
             0,
-            "Employee ID",
+            "Mã nhân viên",
             ProjectDialogLayout.CreateBrowseField(_approverId, BrowseEmployees));
         ProjectDialogLayout.Attach(this, fields, 1);
         ProjectDialogLayout.AddButtons(this, Save);
@@ -520,7 +520,7 @@ internal sealed class ApproverIdDialog : Form
             var employees = await _loadEmployees();
             var employeeId = ProjectLookupDialog.Select(
                 this,
-                "Select Approver",
+                "Chọn người duyệt",
                 employees
                     .OrderBy(employee => employee.FullName, StringComparer.OrdinalIgnoreCase)
                     .Select(employee => new ProjectLookupItem(
@@ -528,7 +528,7 @@ internal sealed class ApproverIdDialog : Form
                         employee.EmployeeId,
                         employee.EmployeeCode,
                         employee.FullName,
-                        "Active employee")));
+                        "Nhân viên đang hoạt động")));
             if (employeeId.HasValue)
             {
                 _approverId.Text = employeeId.Value.ToString();
@@ -539,16 +539,16 @@ internal sealed class ApproverIdDialog : Form
             ProjectDialogLayout.ShowValidation(
                 this,
                 ex.StatusCode == HttpStatusCode.ServiceUnavailable
-                    ? "The HR employee directory is unavailable."
-                    : "Could not load employees. Check the HR API and try again.");
+                    ? "Danh bạ nhân viên hiện không khả dụng."
+                    : "Không tải được danh sách nhân viên. Hãy kiểm tra API nhân sự và thử lại.");
         }
         catch (JsonException)
         {
-            ProjectDialogLayout.ShowValidation(this, "The HR employee directory returned invalid data.");
+            ProjectDialogLayout.ShowValidation(this, "Danh bạ nhân viên trả về dữ liệu không hợp lệ.");
         }
         catch (TaskCanceledException)
         {
-            ProjectDialogLayout.ShowValidation(this, "Loading employees timed out. Please try again.");
+            ProjectDialogLayout.ShowValidation(this, "Tải danh sách nhân viên quá thời gian. Vui lòng thử lại.");
         }
     }
 
@@ -556,7 +556,7 @@ internal sealed class ApproverIdDialog : Form
     {
         if (string.IsNullOrWhiteSpace(EmployeeIdentifier))
         {
-            ProjectDialogLayout.ShowValidation(this, "Enter an employee ID.");
+            ProjectDialogLayout.ShowValidation(this, "Vui lòng nhập mã nhân viên.");
             return;
         }
         DialogResult = DialogResult.OK;
@@ -574,10 +574,10 @@ internal sealed record ProjectLookupItem(
 internal sealed class ProjectLookupDialog : Form
 {
     private readonly IReadOnlyList<ProjectLookupItem> _items;
-    private readonly TextBox _search = ProjectUi.CreateSearchBox("Search name, code, or ID");
+    private readonly TextBox _search = ProjectUi.CreateSearchBox("Tìm theo tên, mã hoặc ID");
     private readonly ListView _list = new();
     private readonly Label _summary = new();
-    private readonly Button _select = ProjectUi.CreateButton("Select", primary: true);
+    private readonly Button _select = ProjectUi.CreateButton("Chọn", primary: true);
 
     private ProjectLookupDialog(string title, IReadOnlyList<ProjectLookupItem> items)
     {
@@ -592,10 +592,10 @@ internal sealed class ProjectLookupDialog : Form
         _list.HideSelection = false;
         _list.MultiSelect = false;
         _list.GridLines = true;
-        _list.Columns.Add("Employee", 220);
-        _list.Columns.Add("Code", 110);
-        _list.Columns.Add("Employee ID", 270);
-        _list.Columns.Add("Project Member / Status", 150);
+        _list.Columns.Add("Nhân viên", 220);
+        _list.Columns.Add("Mã nhân viên", 110);
+        _list.Columns.Add("Mã định danh nhân viên", 270);
+        _list.Columns.Add("Thành viên dự án / Trạng thái", 150);
         _list.SelectedIndexChanged += (_, _) => _select.Enabled = _list.SelectedItems.Count > 0;
         _list.DoubleClick += (_, _) => SelectCurrent();
 
@@ -637,7 +637,7 @@ internal sealed class ProjectLookupDialog : Form
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false
         };
-        var cancel = ProjectUi.CreateButton("Cancel");
+        var cancel = ProjectUi.CreateButton("Hủy");
         cancel.Width = 86;
         cancel.DialogResult = DialogResult.Cancel;
         _select.Width = 86;
@@ -690,7 +690,7 @@ internal sealed class ProjectLookupDialog : Form
             _list.Items.Add(row);
         }
         _list.EndUpdate();
-        _summary.Text = $"{_list.Items.Count} employee/member(s)";
+        _summary.Text = $"{_list.Items.Count} nhân viên/thành viên";
         _select.Enabled = false;
     }
 
@@ -800,7 +800,7 @@ internal static class ProjectDialogLayout
         button.Dock = DockStyle.Fill;
         button.Margin = new Padding(0, 5, 0, 5);
         button.Enabled = enabled;
-        button.AccessibleName = "Browse employees or project members";
+        button.AccessibleName = "Tra cứu nhân viên hoặc thành viên dự án";
         button.Click += browse;
         field.Controls.Add(button, 1, 0);
         return field;
@@ -823,11 +823,11 @@ internal static class ProjectDialogLayout
             Padding = new Padding(0, 6, 12, 0),
             BackColor = ProjectUi.Background
         };
-        var ok = ProjectUi.CreateButton("Save", primary: true);
+        var ok = ProjectUi.CreateButton("Lưu", primary: true);
         ok.Width = 98;
         ok.Height = 36;
         ok.Click += save;
-        var cancel = ProjectUi.CreateButton("Cancel");
+        var cancel = ProjectUi.CreateButton("Hủy");
         cancel.Width = 98;
         cancel.Height = 36;
         cancel.DialogResult = DialogResult.Cancel;
@@ -840,6 +840,6 @@ internal static class ProjectDialogLayout
 
     internal static void ShowValidation(IWin32Window owner, string message)
     {
-        MessageBox.Show(owner, message, "Invalid Information", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(owner, message, "Thông tin không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 }

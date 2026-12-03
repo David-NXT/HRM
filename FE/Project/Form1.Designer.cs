@@ -57,17 +57,17 @@ namespace Project
             lblTitle.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
             lblTitle.Location = new Point(24, 10);
-            lblTitle.Text = "TIMESHEET ENTRY";
+            lblTitle.Text = "NHẬP BẢNG CHẤM CÔNG";
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new Font("Segoe UI", 10F);
             lblSubtitle.ForeColor = Color.FromArgb(220, 235, 248);
             lblSubtitle.Location = new Point(29, 55);
-            lblSubtitle.Text = "Submitted hours must match attendance records.";
+            lblSubtitle.Text = "Số giờ gửi lên phải khớp với dữ liệu chấm công.";
 
             grpSubmission.Dock = DockStyle.Top;
             grpSubmission.Height = 244;
             grpSubmission.Padding = new Padding(12);
-            grpSubmission.Text = "Timesheet Entry";
+            grpSubmission.Text = "Nhập bảng chấm công";
             grpSubmission.Controls.Add(CreateSubmissionLayout());
 
             lvTimesheets.Dock = DockStyle.Fill;
@@ -75,24 +75,24 @@ namespace Project
             lvTimesheets.GridLines = true;
             lvTimesheets.HideSelection = false;
             lvTimesheets.View = View.Details;
-            lvTimesheets.Columns.Add("Work Date", 100);
-            lvTimesheets.Columns.Add("Project", 180);
-            lvTimesheets.Columns.Add("Task", 180);
-            lvTimesheets.Columns.Add("Hours", 65);
-            lvTimesheets.Columns.Add("Status", 105);
-            lvTimesheets.Columns.Add("Description", 280);
-            lvTimesheets.Columns.Add("Rejection Reason", 220);
+            lvTimesheets.Columns.Add("Ngày làm", 100);
+            lvTimesheets.Columns.Add("Dự án", 180);
+            lvTimesheets.Columns.Add("Công việc", 180);
+            lvTimesheets.Columns.Add("Số giờ", 65);
+            lvTimesheets.Columns.Add("Trạng thái", 105);
+            lvTimesheets.Columns.Add("Mô tả", 280);
+            lvTimesheets.Columns.Add("Lý do từ chối", 220);
 
             var footer = new Panel { Dock = DockStyle.Bottom, Height = 58, Padding = new Padding(18, 5, 18, 5) };
             footer.Controls.Add(lblStatus);
             footer.Controls.Add(lblSummary);
             lblStatus.Dock = DockStyle.Fill;
             lblStatus.TextAlign = ContentAlignment.MiddleLeft;
-            lblStatus.Text = "Waiting for data...";
+            lblStatus.Text = "Đang chờ dữ liệu...";
             lblSummary.Dock = DockStyle.Right;
             lblSummary.TextAlign = ContentAlignment.MiddleRight;
             lblSummary.Width = 180;
-            lblSummary.Text = "Timesheets: 0";
+            lblSummary.Text = "Bảng chấm công: 0";
 
             Controls.Add(lvTimesheets);
             Controls.Add(footer);
@@ -106,7 +106,7 @@ namespace Project
             MinimumSize = new Size(1000, 650);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Timesheet Entry";
+            Text = "Nhập bảng chấm công";
             ResumeLayout(false);
         }
 
@@ -140,19 +140,19 @@ namespace Project
                 BorderStyle = BorderStyle.FixedSingle,
                 BackColor = Color.White,
                 TabStop = true,
-                PlaceholderText = "e.g. 8 or 7.5"
+                PlaceholderText = "Ví dụ: 8 hoặc 7,5"
             };
             lblAttendanceHours = new Label
             {
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
                 ForeColor = Color.FromArgb(90, 90, 90),
-                Text = "Not checked"
+                Text = "Chưa kiểm tra"
             };
             txtDescription = new TextBox { Multiline = true, MaxLength = 1000, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical };
             btnSubmit = new Button
             {
-                Text = "Validate & Submit",
+                Text = "Kiểm tra và gửi",
                 Width = 140,
                 Height = 32,
                 BackColor = Color.FromArgb(25, 135, 84),
@@ -161,7 +161,7 @@ namespace Project
             };
             btnRefresh = new Button
             {
-                Text = "Refresh Data",
+                Text = "Tải lại dữ liệu",
                 Width = 130,
                 Height = 32,
                 BackColor = Color.FromArgb(108, 117, 125),
@@ -169,13 +169,13 @@ namespace Project
                 FlatStyle = FlatStyle.Flat
             };
 
-            AddField(layout, "Employee:", cmbEmployee, 0, 0);
-            AddField(layout, "Project:", cmbProject, 2, 0);
-            AddField(layout, "Work Date:", dtpWorkDate, 0, 1);
-            AddField(layout, "Task:", cmbTask, 2, 1);
-            AddField(layout, "Hours:", txtHours, 0, 2);
-            AddField(layout, "Attendance Hours:", lblAttendanceHours, 2, 2);
-            layout.Controls.Add(CreateLabel("Description:"), 0, 3);
+            AddField(layout, "Nhân viên:", cmbEmployee, 0, 0);
+            AddField(layout, "Dự án:", cmbProject, 2, 0);
+            AddField(layout, "Ngày làm:", dtpWorkDate, 0, 1);
+            AddField(layout, "Công việc:", cmbTask, 2, 1);
+            AddField(layout, "Số giờ:", txtHours, 0, 2);
+            AddField(layout, "Giờ chấm công:", lblAttendanceHours, 2, 2);
+            layout.Controls.Add(CreateLabel("Mô tả:"), 0, 3);
             layout.Controls.Add(txtDescription, 1, 3);
             layout.SetColumnSpan(txtDescription, 3);
 

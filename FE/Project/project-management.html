@@ -956,7 +956,7 @@
         <div class="brand">
           <div class="brand-mark">H</div>
           <div class="brand-copy">
-            <div class="brand-name">HRM Portal</div>
+            <div class="brand-name">Cổng HRM</div>
             <div class="brand-caption">Quản trị nhân sự</div>
           </div>
         </div>
@@ -978,7 +978,7 @@
           </button>
           <button data-page="timesheets">
             <span class="nav-icon">◷</span
-            ><span class="nav-text">Timesheet</span
+            ><span class="nav-text">Bảng chấm công</span
             ><span class="nav-count">0</span>
           </button>
           <button data-page="costs">
@@ -1103,7 +1103,7 @@
         projects: "Dự án",
         tasks: "Công việc",
         members: "Thành viên dự án",
-        timesheets: "Timesheet",
+        timesheets: "Bảng chấm công",
         costs: "Chi phí nhân công",
         reports: "Thống kê",
       };
@@ -1441,7 +1441,7 @@
           <td class="muted">${escapeHtml(project.description || "—")}</td>
           <td>${dateLabel(project.startDate)}</td><td>${dateLabel(project.endDate)}</td>
           <td>${badge(project.status, statusClass(project.status))}</td>
-          <td class="progress-cell"><div class="progress-label"><span>Task hoàn thành</span><strong>${progress}%</strong></div><div class="progress"><span style="width:${progress}%"></span></div></td>
+          <td class="progress-cell"><div class="progress-label"><span>Công việc hoàn thành</span><strong>${progress}%</strong></div><div class="progress"><span style="width:${progress}%"></span></div></td>
           <td>${money(project.budget)}</td>
           <td><button class="button small" data-project-action="edit" data-id="${escapeHtml(project.id)}">Sửa</button> <button class="button small" data-project-action="delete" data-id="${escapeHtml(project.id)}">Xóa</button></td>
         </tr>`;
@@ -1467,23 +1467,23 @@
         main.innerHTML = `${heading("Quản lý dự án", "Dữ liệu dự án và công việc được tải trực tiếp từ Project API.", '<button class="button" id="export-button">⇩ &nbsp; Xuất CSV</button><button class="button primary" id="new-project">＋ &nbsp; Tạo dự án</button>')}
         <section class="metrics">
           <div class="metric"><div class="metric-top">Tổng số dự án <span class="metric-symbol">▦</span></div><div class="metric-value">${projects.length}</div><div class="metric-note">${active} dự án đang thực hiện</div></div>
-          <div class="metric"><div class="metric-top">Công việc chưa hoàn thành <span class="metric-symbol">☷</span></div><div class="metric-value">${openTasks}</div><div class="metric-note">Theo dữ liệu task hiện có</div></div>
-          <div class="metric"><div class="metric-top">Chờ duyệt timesheet <span class="metric-symbol">◷</span></div><div class="metric-value">${pendingSheets}</div><div class="metric-note">Đọc từ API timesheet</div></div>
-          <div class="metric"><div class="metric-top">Ngân sách dự án mở <span class="metric-symbol">₫</span></div><div class="metric-value" style="font-size:20px">${money(activeBudget)}</div><div class="metric-note">Tổng ngân sách trên database</div></div>
+          <div class="metric"><div class="metric-top">Công việc chưa hoàn thành <span class="metric-symbol">☷</span></div><div class="metric-value">${openTasks}</div><div class="metric-note">Theo dữ liệu công việc hiện có</div></div>
+          <div class="metric"><div class="metric-top">Chờ duyệt bảng chấm công <span class="metric-symbol">◷</span></div><div class="metric-value">${pendingSheets}</div><div class="metric-note">Đọc từ API bảng chấm công</div></div>
+          <div class="metric"><div class="metric-top">Ngân sách dự án mở <span class="metric-symbol">₫</span></div><div class="metric-value" style="font-size:20px">${money(activeBudget)}</div><div class="metric-note">Tổng ngân sách trên cơ sở dữ liệu</div></div>
         </section>
         <section class="panel">
-          <div class="panel-header"><div><div class="panel-title">Danh sách dự án</div><div class="panel-subtitle">Thông tin và tiến độ task trên các dự án</div></div>
+          <div class="panel-header"><div><div class="panel-title">Danh sách dự án</div><div class="panel-subtitle">Thông tin và tiến độ công việc trong các dự án</div></div>
             <div class="filters"><input id="project-search" class="search" type="search" placeholder="⌕  Tìm tên, mã dự án..." aria-label="Tìm dự án"><select id="project-filter" class="filter" aria-label="Lọc trạng thái"><option>Tất cả trạng thái</option><option>Đang thực hiện</option><option>Lập kế hoạch</option><option>Tạm dừng</option><option>Hoàn thành</option><option>Đã hủy</option></select></div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>TÊN DỰ ÁN</th><th>MÔ TẢ</th><th>NGÀY BẮT ĐẦU</th><th>NGÀY KẾT THÚC</th><th>TRẠNG THÁI</th><th>TIẾN ĐỘ TASK</th><th>NGÂN SÁCH</th><th>THAO TÁC</th></tr></thead><tbody id="projects-body">${projectRows()}</tbody></table></div>
-          <div class="panel-footer"><span id="project-summary">Hiển thị ${projects.length} dự án</span><span>Tiến độ được tính từ task đã hoàn thành.</span></div>
+          <div class="table-wrap"><table><thead><tr><th>TÊN DỰ ÁN</th><th>MÔ TẢ</th><th>NGÀY BẮT ĐẦU</th><th>NGÀY KẾT THÚC</th><th>TRẠNG THÁI</th><th>TIẾN ĐỘ CÔNG VIỆC</th><th>NGÂN SÁCH</th><th>THAO TÁC</th></tr></thead><tbody id="projects-body">${projectRows()}</tbody></table></div>
+          <div class="panel-footer"><span id="project-summary">Hiển thị ${projects.length} dự án</span><span>Tiến độ được tính từ công việc đã hoàn thành.</span></div>
         </section>
         <div class="lower-grid">
-          <section class="panel"><div class="panel-header"><div><div class="panel-title">Công việc cần theo dõi</div><div class="panel-subtitle">Đầu việc chưa hoàn thành từ Project API</div></div><button class="button small" data-go="tasks">Xem tất cả</button></div><div class="task-list">${dashboardTasks()}</div></section>
-          <section class="panel"><div class="panel-header"><div><div class="panel-title">Tình hình database</div><div class="panel-subtitle">Tổng hợp dữ liệu hiện tại</div></div></div>
-            <div class="activity-item"><span class="activity-dot"></span><div class="activity-text"><strong>${projects.length}</strong> dự án đã tải từ database</div></div>
-            <div class="activity-item"><span class="activity-dot" style="background:#2a9d72"></span><div class="activity-text"><strong>${tasks.length}</strong> công việc đã tải từ database</div></div>
-            <div class="activity-item"><span class="activity-dot" style="background:#d59a38"></span><div class="activity-text"><strong>${timesheets.length}</strong> timesheet đã tải từ database</div></div>
+          <section class="panel"><div class="panel-header"><div><div class="panel-title">Công việc cần theo dõi</div><div class="panel-subtitle">Đầu việc chưa hoàn thành từ API dự án</div></div><button class="button small" data-go="tasks">Xem tất cả</button></div><div class="task-list">${dashboardTasks()}</div></section>
+          <section class="panel"><div class="panel-header"><div><div class="panel-title">Tình hình cơ sở dữ liệu</div><div class="panel-subtitle">Tổng hợp dữ liệu hiện tại</div></div></div>
+            <div class="activity-item"><span class="activity-dot"></span><div class="activity-text"><strong>${projects.length}</strong> dự án đã tải từ cơ sở dữ liệu</div></div>
+            <div class="activity-item"><span class="activity-dot" style="background:#2a9d72"></span><div class="activity-text"><strong>${tasks.length}</strong> công việc đã tải từ cơ sở dữ liệu</div></div>
+            <div class="activity-item"><span class="activity-dot" style="background:#d59a38"></span><div class="activity-text"><strong>${timesheets.length}</strong> bảng chấm công đã tải từ cơ sở dữ liệu</div></div>
           </section>
         </div>`;
         bindRefresh();
@@ -1560,7 +1560,7 @@
           (member) => String(member.apiStatus).toLowerCase() === "active",
         ).length;
         main.innerHTML = `${heading("Thành viên dự án", "Xem và cập nhật thành viên, vai trò và thời gian tham gia.", '<button class="button primary" id="member-add">＋ &nbsp; Thêm thành viên</button>')}
-        <section class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="metric"><div class="metric-top">Tổng thành viên <span class="metric-symbol">♙</span></div><div class="metric-value">${members.length}</div><div class="metric-note">Trên tất cả dự án</div></div><div class="metric"><div class="metric-top">Đang tham gia <span class="metric-symbol">✓</span></div><div class="metric-value">${activeMembers}</div><div class="metric-note">Trạng thái Active</div></div></section>
+        <section class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="metric"><div class="metric-top">Tổng thành viên <span class="metric-symbol">♙</span></div><div class="metric-value">${members.length}</div><div class="metric-note">Trên tất cả dự án</div></div><div class="metric"><div class="metric-top">Đang tham gia <span class="metric-symbol">✓</span></div><div class="metric-value">${activeMembers}</div><div class="metric-note">Trạng thái đang tham gia</div></div></section>
         <section class="panel"><div class="panel-header"><div><div class="panel-title">Danh sách thành viên</div><div class="panel-subtitle">${members.length} thành viên trên ${projects.length} dự án</div></div><div class="filters"><input class="search" id="member-search" placeholder="⌕  Tìm nhân viên, vai trò..."><select class="filter" id="member-project-filter"><option value="">Tất cả dự án</option>${projectOptions}</select></div></div>
         <div id="member-directory-message" class="connection-banner"></div><div class="table-wrap"><table><thead><tr><th>NHÂN VIÊN</th><th>DỰ ÁN</th><th>VAI TRÒ</th><th>NGÀY THAM GIA</th><th>NGÀY KẾT THÚC</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="members-body"></tbody></table></div><div class="panel-footer"><span id="member-summary"></span><span>Thêm thành viên yêu cầu nhân viên còn hoạt động và dự án có ngày kết thúc.</span></div></section>`;
         bindRefresh();
@@ -1674,7 +1674,7 @@
           openProjectModal(project);
           return;
         }
-        if (!confirm(`Xóa dự án "${project.name}" khỏi database?`)) return;
+        if (!confirm(`Xóa dự án "${project.name}" khỏi cơ sở dữ liệu?`)) return;
         try {
           await apiRequest(`/api/Projects/${encodeURIComponent(project.id)}`, {
             method: "DELETE",
@@ -1714,9 +1714,9 @@
               .toLocaleLowerCase("vi")
               .includes(lowered),
         );
-        main.innerHTML = `${heading("Quản lý công việc", "Thêm, sửa và xóa task trực tiếp qua Project API.", '<button class="button primary" id="task-add">＋ &nbsp; Tạo công việc</button>')}
+        main.innerHTML = `${heading("Quản lý công việc", "Thêm, sửa và xóa công việc trực tiếp qua API dự án.", '<button class="button primary" id="task-add">＋ &nbsp; Tạo công việc</button>')}
         <section class="panel"><div class="panel-header"><div><div class="panel-title">Danh sách công việc</div><div class="panel-subtitle">${rows.length} / ${tasks.length} công việc</div></div><div class="filters"><input class="search" id="task-search" placeholder="⌕  Tìm công việc..."><select class="filter" id="task-project-filter"><option value="">Tất cả dự án</option>${projects.map((project) => `<option value="${escapeHtml(project.id)}">${escapeHtml(project.name)}</option>`).join("")}</select></div></div>
-        <div class="table-wrap"><table><thead><tr><th>CÔNG VIỆC</th><th>DỰ ÁN</th><th>NGÀY BẮT ĐẦU</th><th>HẠN HOÀN THÀNH</th><th>ƯU TIÊN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="tasks-body">${taskRows(rows)}</tbody></table></div><div class="panel-footer"><span id="task-summary">Hiển thị ${rows.length} / ${tasks.length} công việc</span><span>Công việc được lưu trực tiếp vào database qua API.</span></div></section>`;
+        <div class="table-wrap"><table><thead><tr><th>CÔNG VIỆC</th><th>DỰ ÁN</th><th>NGÀY BẮT ĐẦU</th><th>HẠN HOÀN THÀNH</th><th>ƯU TIÊN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="tasks-body">${taskRows(rows)}</tbody></table></div><div class="panel-footer"><span id="task-summary">Hiển thị ${rows.length} / ${tasks.length} công việc</span><span>Công việc được lưu trực tiếp vào cơ sở dữ liệu qua API.</span></div></section>`;
         bindRefresh();
         document
           .getElementById("task-add")
@@ -1757,7 +1757,7 @@
           openTaskModal(task);
           return;
         }
-        if (!confirm(`Xóa công việc "${task.name}" khỏi database?`)) return;
+        if (!confirm(`Xóa công việc "${task.name}" khỏi cơ sở dữ liệu?`)) return;
         try {
           await apiRequest(`/api/Tasks/${encodeURIComponent(task.id)}`, {
             method: "DELETE",
@@ -1770,7 +1770,7 @@
       }
       function sheetRows(rows) {
         if (!rows.length)
-          return '<tr><td class="empty" colspan="8">Không có timesheet phù hợp.</td></tr>';
+          return '<tr><td class="empty" colspan="8">Không có bảng chấm công phù hợp.</td></tr>';
         return rows
           .map((sheet) => {
             const kind = statusClass(sheet.status);
@@ -1780,7 +1780,7 @@
               .toUpperCase();
             const selection =
               sheet.status === "Chờ duyệt"
-                ? `<input type="checkbox" data-sheet-select data-id="${escapeHtml(sheet.id)}" aria-label="Chọn timesheet của ${escapeHtml(initials)}" ${selectedTimesheetIds.has(sheet.id) ? "checked" : ""}>`
+                ? `<input type="checkbox" data-sheet-select data-id="${escapeHtml(sheet.id)}" aria-label="Chọn bảng chấm công của ${escapeHtml(initials)}" ${selectedTimesheetIds.has(sheet.id) ? "checked" : ""}>`
                 : "";
             const action =
               sheet.status === "Chờ duyệt"
@@ -1811,8 +1811,8 @@
           (sum, sheet) => sum + sheet.hours,
           0,
         );
-        main.innerHTML = `${heading("Timesheet", "Timesheet và trạng thái phê duyệt được đọc từ Project API.", '<button class="button" id="timesheet-export">⇩ &nbsp; Xuất CSV</button>')}
-        <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="metric"><div class="metric-top">Chờ duyệt <span class="metric-symbol">◷</span></div><div class="metric-value">${pending}</div><div class="metric-note">Trạng thái từ database</div></div><div class="metric"><div class="metric-top">Đã duyệt <span class="metric-symbol">✓</span></div><div class="metric-value">${approved}</div><div class="metric-note">Trạng thái từ database</div></div><div class="metric"><div class="metric-top">Tổng giờ khai báo <span class="metric-symbol">◴</span></div><div class="metric-value">${totalHours}<span style="font-size:13px;font-weight:500"> giờ</span></div><div class="metric-note">Tổng số ${timesheets.length} timesheet</div></div></section>
+        main.innerHTML = `${heading("Bảng chấm công", "Bảng chấm công và trạng thái phê duyệt được đọc từ API dự án.", '<button class="button" id="timesheet-export">⇩ &nbsp; Xuất CSV</button>')}
+        <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="metric"><div class="metric-top">Chờ duyệt <span class="metric-symbol">◷</span></div><div class="metric-value">${pending}</div><div class="metric-note">Trạng thái từ cơ sở dữ liệu</div></div><div class="metric"><div class="metric-top">Đã duyệt <span class="metric-symbol">✓</span></div><div class="metric-value">${approved}</div><div class="metric-note">Trạng thái từ cơ sở dữ liệu</div></div><div class="metric"><div class="metric-top">Tổng giờ khai báo <span class="metric-symbol">◴</span></div><div class="metric-value">${totalHours}<span style="font-size:13px;font-weight:500"> giờ</span></div><div class="metric-note">Tổng số ${timesheets.length} bảng chấm công</div></div></section>
         <section class="panel"><div class="panel-header"><div><div class="panel-title">Danh sách timesheet</div><div class="panel-subtitle">${rows.length} / ${timesheets.length} khai báo</div></div><div class="filters"><button class="button primary" id="sheet-bulk-approve" disabled>Duyệt đã chọn (0)</button><input class="search" id="sheet-search" placeholder="⌕  Tìm nhân viên, dự án..."><select class="filter" id="sheet-filter"><option value="">Tất cả trạng thái</option><option>Chờ duyệt</option><option>Đã duyệt</option><option>Từ chối</option></select></div></div>
         <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="sheet-select-all" aria-label="Chọn tất cả timesheet đang hiển thị"></th><th>NHÂN VIÊN (ID)</th><th>DỰ ÁN</th><th>CÔNG VIỆC</th><th>NGÀY LÀM</th><th>SỐ GIỜ</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="sheets-body">${sheetRows(rows)}</tbody></table></div><div class="panel-footer"><span id="sheet-summary">Hiển thị ${rows.length} / ${timesheets.length} timesheet</span><span>Chỉ timesheet chờ duyệt mới có thể chọn. Duyệt hàng loạt tối đa 100 dòng/lần.</span></div></section>`;
         bindRefresh();
@@ -1851,7 +1851,7 @@
           document.getElementById("sheets-body").innerHTML =
             sheetRows(visibleRows);
           document.getElementById("sheet-summary").textContent =
-            `Hiển thị ${visibleRows.length} / ${timesheets.length} timesheet`;
+            `Hiển thị ${visibleRows.length} / ${timesheets.length} bảng chấm công`;
           syncSelection();
         };
         const updateAndClearSelection = () => {
@@ -1920,10 +1920,10 @@
         const timesheetIds = [...selectedTimesheetIds];
         if (!timesheetIds.length) return;
         if (timesheetIds.length > 100) {
-          showToast("Bạn chỉ có thể duyệt tối đa 100 timesheet mỗi lần.", true);
+          showToast("Bạn chỉ có thể duyệt tối đa 100 bảng chấm công mỗi lần.", true);
           return;
         }
-        if (!confirm(`Duyệt ${timesheetIds.length} timesheet đã chọn?`)) return;
+        if (!confirm(`Duyệt ${timesheetIds.length} bảng chấm công đã chọn?`)) return;
         const approverId = await chooseApproverFromDirectory();
         if (!approverId) return;
         const button = document.getElementById("sheet-bulk-approve");
@@ -1962,7 +1962,7 @@
               true,
             );
           } else {
-            showToast(`Đã duyệt ${succeeded} timesheet.`);
+            showToast(`Đã duyệt ${succeeded} bảng chấm công.`);
           }
         } catch (error) {
           showToast(error.message, true);
@@ -1999,8 +1999,8 @@
           showToast(
             refreshed
               ? approved
-                ? "Đã duyệt timesheet trên database."
-                : "Đã từ chối timesheet trên database."
+                ? "Đã duyệt bảng chấm công trong cơ sở dữ liệu."
+                : "Đã từ chối bảng chấm công trong cơ sở dữ liệu."
               : "Đã ghi thay đổi nhưng không tải lại được dữ liệu; hãy thử tải lại.",
             !refreshed,
           );
@@ -2033,7 +2033,7 @@
         return matches[0].employeeId;
       }
       async function renderCosts() {
-        main.innerHTML = `${heading("Chi phí nhân công", "Chi phí được tính từ timesheet đã duyệt trong Project API.")}<section class="panel"><div class="empty">Đang tải chi phí payroll...</div></section>`;
+        main.innerHTML = `${heading("Chi phí nhân công", "Chi phí được tính từ bảng chấm công đã duyệt trong API dự án.")}<section class="panel"><div class="empty">Đang tải chi phí tiền lương...</div></section>`;
         bindRefresh();
         try {
           if (!payrollRows) {
@@ -2044,7 +2044,7 @@
             );
             if (!Array.isArray(payrollRows))
               throw new Error(
-                "Payroll API trả về dữ liệu không đúng định dạng.",
+                "API tiền lương trả về dữ liệu không đúng định dạng.",
               );
           }
           const totals = new Map();
@@ -2069,9 +2069,9 @@
             (sum, project) => sum + project.budget,
             0,
           );
-          main.innerHTML = `${heading("Chi phí nhân công", "Chi phí lấy từ dữ liệu payroll đã duyệt trong database.", '<button class="button" id="cost-export">⇩ &nbsp; Xuất CSV</button>')}
-          <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="metric"><div class="metric-top">Chi phí nhân công từ đầu năm <span class="metric-symbol">₫</span></div><div class="metric-value" style="font-size:21px">${money(totalCost)}</div><div class="metric-note">Timesheet đã duyệt</div></div><div class="metric"><div class="metric-top">Tổng giờ đã duyệt <span class="metric-symbol">◷</span></div><div class="metric-value">${totalHours}<span style="font-size:13px;font-weight:500"> giờ</span></div><div class="metric-note">${payrollRows.length} dòng payroll</div></div><div class="metric"><div class="metric-top">Ngân sách còn lại <span class="metric-symbol">◫</span></div><div class="metric-value" style="font-size:21px">${money(totalBudget - totalCost)}</div><div class="metric-note">Ngân sách dự án trừ chi phí đã duyệt</div></div></section>
-          <section class="panel"><div class="panel-header"><div><div class="panel-title">Ngân sách theo dự án</div><div class="panel-subtitle">Số liệu thực từ Project API, kỳ từ ${dateLabel(`${new Date().getFullYear()}-01-01`)} đến ${dateLabel(new Date().toISOString())}</div></div><input id="cost-search" class="search" placeholder="⌕  Tìm dự án..."></div><div class="table-wrap"><table><thead><tr><th>DỰ ÁN</th><th>NGÂN SÁCH</th><th>CHI PHÍ NHÂN CÔNG</th><th>NGÂN SÁCH CÒN LẠI</th><th>SỬ DỤNG</th></tr></thead><tbody id="cost-body">${costRows(totals)}</tbody></table></div><div class="panel-footer"><span>Đơn vị tiền tệ: VND</span><span>Chi phí tính từ hệ số và đơn giá payroll.</span></div></section>`;
+          main.innerHTML = `${heading("Chi phí nhân công", "Chi phí lấy từ dữ liệu tiền lương đã duyệt trong cơ sở dữ liệu.", '<button class="button" id="cost-export">⇩ &nbsp; Xuất CSV</button>')}
+          <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="metric"><div class="metric-top">Chi phí nhân công từ đầu năm <span class="metric-symbol">₫</span></div><div class="metric-value" style="font-size:21px">${money(totalCost)}</div><div class="metric-note">Bảng chấm công đã duyệt</div></div><div class="metric"><div class="metric-top">Tổng giờ đã duyệt <span class="metric-symbol">◷</span></div><div class="metric-value">${totalHours}<span style="font-size:13px;font-weight:500"> giờ</span></div><div class="metric-note">${payrollRows.length} dòng dữ liệu tiền lương</div></div><div class="metric"><div class="metric-top">Ngân sách còn lại <span class="metric-symbol">◫</span></div><div class="metric-value" style="font-size:21px">${money(totalBudget - totalCost)}</div><div class="metric-note">Ngân sách dự án trừ chi phí đã duyệt</div></div></section>
+          <section class="panel"><div class="panel-header"><div><div class="panel-title">Ngân sách theo dự án</div><div class="panel-subtitle">Số liệu thực từ API dự án, kỳ từ ${dateLabel(`${new Date().getFullYear()}-01-01`)} đến ${dateLabel(new Date().toISOString())}</div></div><input id="cost-search" class="search" placeholder="⌕  Tìm dự án..."></div><div class="table-wrap"><table><thead><tr><th>DỰ ÁN</th><th>NGÂN SÁCH</th><th>CHI PHÍ NHÂN CÔNG</th><th>NGÂN SÁCH CÒN LẠI</th><th>SỬ DỤNG</th></tr></thead><tbody id="cost-body">${costRows(totals)}</tbody></table></div><div class="panel-footer"><span>Đơn vị tiền tệ: VND</span><span>Chi phí tính từ hệ số và đơn giá tiền lương.</span></div></section>`;
           bindRefresh();
           document
             .getElementById("cost-search")
@@ -2145,11 +2145,11 @@
           "Hoàn thành",
           "Đã hủy",
         ];
-        main.innerHTML = `${heading("Thống kê dự án", "Các chỉ số được tổng hợp từ dữ liệu dự án, task và timesheet.")}<section class="metrics">
+        main.innerHTML = `${heading("Thống kê dự án", "Các chỉ số được tổng hợp từ dữ liệu dự án, công việc và bảng chấm công.")}<section class="metrics">
           <div class="metric"><div class="metric-top">Dự án hoàn thành <span class="metric-symbol">✓</span></div><div class="metric-value">${completeProjects}</div><div class="metric-note">Trên ${projects.length} dự án</div></div>
-          <div class="metric"><div class="metric-top">Task hoàn thành <span class="metric-symbol">☷</span></div><div class="metric-value">${completedTasks}<span style="font-size:14px"> / ${tasks.length}</span></div><div class="metric-note">Trên toàn bộ dự án</div></div>
-          <div class="metric"><div class="metric-top">Tiến độ task trung bình <span class="metric-symbol">◴</span></div><div class="metric-value">${avgProgress}<span style="font-size:14px">%</span></div><div class="metric-note">Tính từ task hoàn thành</div></div>
-          <div class="metric"><div class="metric-top">Timesheet chờ duyệt <span class="metric-symbol">◷</span></div><div class="metric-value">${pending}</div><div class="metric-note">Trạng thái từ database</div></div>
+          <div class="metric"><div class="metric-top">Công việc hoàn thành <span class="metric-symbol">☷</span></div><div class="metric-value">${completedTasks}<span style="font-size:14px"> / ${tasks.length}</span></div><div class="metric-note">Trên toàn bộ dự án</div></div>
+          <div class="metric"><div class="metric-top">Tiến độ công việc trung bình <span class="metric-symbol">◴</span></div><div class="metric-value">${avgProgress}<span style="font-size:14px">%</span></div><div class="metric-note">Tính từ công việc hoàn thành</div></div>
+          <div class="metric"><div class="metric-top">Bảng chấm công chờ duyệt <span class="metric-symbol">◷</span></div><div class="metric-value">${pending}</div><div class="metric-note">Trạng thái từ cơ sở dữ liệu</div></div>
         </section><div class="report-grid">
           <section class="report-card"><h3>Trạng thái dự án</h3>${statuses
             .map((status) => {
@@ -2162,7 +2162,7 @@
               return `<div class="bar-row"><span>${status}</span><div class="progress"><span style="width:${width}%"></span></div><strong>${count}</strong></div>`;
             })
             .join("")}</section>
-          <section class="report-card"><h3>Tiến độ task theo dự án</h3>${
+          <section class="report-card"><h3>Tiến độ công việc theo dự án</h3>${
             projects.length
               ? projects
                   .slice(0, 8)
@@ -2369,7 +2369,7 @@
       }
       function openTaskModal(task = null) {
         if (!projects.length) {
-          showToast("Cần tạo ít nhất một dự án trước khi thêm task.", true);
+          showToast("Cần tạo ít nhất một dự án trước khi thêm công việc.", true);
           return;
         }
         modalMode = "task";
@@ -2511,8 +2511,8 @@
           field(
             "memberHourlyRate",
             member
-              ? "Hourly rate mới (để trống nếu không đổi)"
-              : "Hourly rate (₫/giờ) *",
+              ? "Đơn giá theo giờ mới (để trống nếu không đổi)"
+              : "Đơn giá theo giờ (₫/giờ) *",
             "number",
             "",
             !member,
@@ -2520,7 +2520,7 @@
           ) +
           field(
             "memberHourlyRateEffectiveFrom",
-            "Ngày áp dụng hourly rate *",
+            "Ngày áp dụng đơn giá theo giờ *",
             "date",
             member?.joinDate || new Date().toISOString().slice(0, 10),
             false,
@@ -2688,13 +2688,13 @@
             const hourlyRate =
               hourlyRateText === "" ? null : Number(hourlyRateText);
             if (hourlyRate === null && !editingItem) {
-              throw new Error("Vui lòng nhập hourly rate cho thành viên.");
+              throw new Error("Vui lòng nhập đơn giá theo giờ cho thành viên.");
             }
             if (
               hourlyRate !== null &&
               (!Number.isFinite(hourlyRate) || hourlyRate <= 0)
             ) {
-              throw new Error("Hourly rate phải là số lớn hơn 0.");
+              throw new Error("Đơn giá theo giờ phải là số lớn hơn 0.");
             }
             if (
               editingItem &&
@@ -2703,7 +2703,7 @@
                 values.memberHourlyRateEffectiveFrom > values.memberLeaveDate)
             ) {
               throw new Error(
-                "Ngày áp dụng hourly rate phải nằm trong thời gian tham gia dự án.",
+                "Ngày áp dụng đơn giá theo giờ phải nằm trong thời gian tham gia dự án.",
               );
             }
             const payload = {
@@ -2736,9 +2736,9 @@
           showToast(
             refreshed
               ? savedMode === "project"
-                ? "Đã lưu dự án vào database."
+                ? "Đã lưu dự án vào cơ sở dữ liệu."
                 : savedMode === "task"
-                  ? "Đã lưu công việc vào database."
+                  ? "Đã lưu công việc vào cơ sở dữ liệu."
                   : wasEditing
                     ? "Đã cập nhật thành viên dự án."
                     : "Đã thêm thành viên vào dự án."
@@ -2763,7 +2763,7 @@
         exportCsv(
           "danh-sach-du-an.csv",
           [
-            "Project ID",
+            "Mã dự án",
             "Tên dự án",
             "Mô tả",
             "Ngày bắt đầu",

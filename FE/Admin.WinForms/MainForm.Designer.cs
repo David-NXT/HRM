@@ -110,7 +110,7 @@
             button_Project.Name = "button_Project";
             button_Project.Size = new Size(153, 29);
             button_Project.TabIndex = 6;
-            button_Project.Text = "Project";
+            button_Project.Text = "Dự án";
             button_Project.TextAlign = ContentAlignment.MiddleLeft;
             button_Project.UseVisualStyleBackColor = false;
             button_Project.Click += button_Project_Click;
