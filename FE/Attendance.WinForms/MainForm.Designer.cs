@@ -145,7 +145,7 @@ namespace Attendance.WinForms
             button_NavCheckIn.Name = "button_NavCheckIn";
             button_NavCheckIn.Size = new Size(330, 40);
             button_NavCheckIn.TabIndex = 0;
-            button_NavCheckIn.Text = "⏱️ Chấm công hôm nay (Check-in/out)";
+            button_NavCheckIn.Text = "⏱️ Chấm công hôm nay";
             button_NavCheckIn.UseVisualStyleBackColor = false;
             button_NavCheckIn.Click += btnNav_CheckIn_Click;
             // 
@@ -160,7 +160,7 @@ namespace Attendance.WinForms
             button_NavRequests.Name = "button_NavRequests";
             button_NavRequests.Size = new Size(310, 40);
             button_NavRequests.TabIndex = 1;
-            button_NavRequests.Text = "📝 Tạo đơn từ & Đề xuất (Requests)";
+            button_NavRequests.Text = "📝 Tạo đơn từ & Đề xuất";
             button_NavRequests.UseVisualStyleBackColor = false;
             button_NavRequests.Click += btnNav_Requests_Click;
             // 

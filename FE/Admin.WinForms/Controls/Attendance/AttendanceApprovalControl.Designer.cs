@@ -109,7 +109,7 @@
             button_Reload.Name = "button_Reload";
             button_Reload.Size = new Size(105, 46);
             button_Reload.TabIndex = 3;
-            button_Reload.Text = "Reload";
+            button_Reload.Text = "Tải lại";
             button_Reload.UseVisualStyleBackColor = true;
             // 
             // button_Filter
@@ -119,7 +119,7 @@
             button_Filter.Name = "button_Filter";
             button_Filter.Size = new Size(150, 46);
             button_Filter.TabIndex = 2;
-            button_Filter.Text = "Filter";
+            button_Filter.Text = "Lọc";
             button_Filter.UseVisualStyleBackColor = true;
             // 
             // label_List
@@ -130,7 +130,7 @@
             label_List.Name = "label_List";
             label_List.Size = new Size(213, 30);
             label_List.TabIndex = 1;
-            label_List.Text = "Pending Approvals";
+            label_List.Text = "Danh sách chờ phê duyệt";
             // 
             // listView_Approvals
             // 

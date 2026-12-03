@@ -129,7 +129,7 @@
             button_Payroll.Name = "button_Payroll";
             button_Payroll.Size = new Size(153, 29);
             button_Payroll.TabIndex = 5;
-            button_Payroll.Text = "Payroll";
+            button_Payroll.Text = "Tính lương";
             button_Payroll.TextAlign = ContentAlignment.MiddleLeft;
             button_Payroll.UseVisualStyleBackColor = false;
             button_Payroll.Click += button_Payroll_Click;
@@ -148,7 +148,7 @@
             button_Attendance.Name = "button_Attendance";
             button_Attendance.Size = new Size(153, 29);
             button_Attendance.TabIndex = 4;
-            button_Attendance.Text = "Attendance";
+            button_Attendance.Text = "Chấm công";
             button_Attendance.TextAlign = ContentAlignment.MiddleLeft;
             button_Attendance.UseVisualStyleBackColor = false;
             button_Attendance.Click += button_Attendance_Click;
@@ -167,7 +167,7 @@
             button_Organization.Name = "button_Organization";
             button_Organization.Size = new Size(153, 29);
             button_Organization.TabIndex = 3;
-            button_Organization.Text = "Organization";
+            button_Organization.Text = "Tổ chức";
             button_Organization.TextAlign = ContentAlignment.MiddleLeft;
             button_Organization.UseVisualStyleBackColor = false;
             button_Organization.Click += button_Organization_Click;
@@ -186,7 +186,7 @@
             button_Employee.Name = "button_Employee";
             button_Employee.Size = new Size(153, 29);
             button_Employee.TabIndex = 2;
-            button_Employee.Text = "Employee";
+            button_Employee.Text = "Nhân viên";
             button_Employee.TextAlign = ContentAlignment.MiddleLeft;
             button_Employee.UseVisualStyleBackColor = false;
             button_Employee.Click += button_Employee_Click;
@@ -205,7 +205,7 @@
             button_Contract_Work.Name = "button_Contract_Work";
             button_Contract_Work.Size = new Size(153, 29);
             button_Contract_Work.TabIndex = 1;
-            button_Contract_Work.Text = "Contracts and Work";
+            button_Contract_Work.Text = "Hợp đồng & Công";
             button_Contract_Work.TextAlign = ContentAlignment.MiddleLeft;
             button_Contract_Work.UseVisualStyleBackColor = false;
             button_Contract_Work.Click += button_Contract_Work_Click;
@@ -225,7 +225,7 @@
             button_Dashboard.Name = "button_Dashboard";
             button_Dashboard.Size = new Size(153, 29);
             button_Dashboard.TabIndex = 0;
-            button_Dashboard.Text = "Dashboard";
+            button_Dashboard.Text = "Tổng quan";
             button_Dashboard.TextAlign = ContentAlignment.MiddleLeft;
             button_Dashboard.UseVisualStyleBackColor = false;
             button_Dashboard.Click += button_Dashboard_Click;

@@ -86,7 +86,7 @@ namespace Attendance.WinForms.Controls
             label_Title.Location = new Point(25, 12);
             label_Title.Name = "label_Title";
             label_Title.Size = new Size(540, 45);
-            label_Title.Text = "TRẠM CHẤM CÔNG (KIOSK TERMINAL)";
+            label_Title.Text = "TRẠM CHẤM CÔNG";
 
             label_SubTitle.AutoSize = true;
             label_SubTitle.Font = new Font("Segoe UI", 10F);
@@ -292,7 +292,7 @@ namespace Attendance.WinForms.Controls
             button_CheckIn.Name = "button_CheckIn";
             button_CheckIn.Size = new Size(435, 65);
             button_CheckIn.TabIndex = 0;
-            button_CheckIn.Text = "👉 CHECK - IN (VÀO CA)";
+            button_CheckIn.Text = "👉 CHẤM CÔNG VÀO CA";
             button_CheckIn.UseVisualStyleBackColor = false;
 
             button_CheckOut.BackColor = Color.FromArgb(245, 158, 11);
@@ -302,7 +302,7 @@ namespace Attendance.WinForms.Controls
             button_CheckOut.Name = "button_CheckOut";
             button_CheckOut.Size = new Size(435, 65);
             button_CheckOut.TabIndex = 1;
-            button_CheckOut.Text = "👈 CHECK - OUT (HẾT CA)";
+            button_CheckOut.Text = "👈 CHẤM CÔNG HẾT CA";
             button_CheckOut.UseVisualStyleBackColor = false;
 
             // 
@@ -319,7 +319,7 @@ namespace Attendance.WinForms.Controls
             groupBox_RecentLogs.Size = new Size(1046, 790);
             groupBox_RecentLogs.TabIndex = 0;
             groupBox_RecentLogs.TabStop = false;
-            groupBox_RecentLogs.Text = "2. Nhật Ký Quẹt Thẻ Gần Đây (Recent Attendance Logs)";
+            groupBox_RecentLogs.Text = "2. Nhật Ký Quẹt Thẻ Gần Đây";
 
             listView_RecentLogs.BorderStyle = BorderStyle.FixedSingle;
             listView_RecentLogs.Columns.AddRange(new ColumnHeader[] {
@@ -352,11 +352,11 @@ namespace Attendance.WinForms.Controls
             col_Log_Date.TextAlign = HorizontalAlignment.Center;
             col_Log_Date.Width = 120;
 
-            col_Log_TimeIn.Text = "Check In";
+            col_Log_TimeIn.Text = "Giờ vào";
             col_Log_TimeIn.TextAlign = HorizontalAlignment.Center;
             col_Log_TimeIn.Width = 110;
 
-            col_Log_TimeOut.Text = "Check Out";
+            col_Log_TimeOut.Text = "Giờ ra";
             col_Log_TimeOut.TextAlign = HorizontalAlignment.Center;
             col_Log_TimeOut.Width = 110;
 

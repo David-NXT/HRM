@@ -63,7 +63,7 @@ namespace Admin.WinForms.Controls.Attendance
             button_Overview.Name = "button_Overview";
             button_Overview.Size = new Size(220, 56);
             button_Overview.TabIndex = 0;
-            button_Overview.Text = "Overview";
+            button_Overview.Text = "Tổng quan";
             button_Overview.UseVisualStyleBackColor = false;
             button_Overview.Click += btnOverview_Click;
             // 
@@ -105,7 +105,7 @@ namespace Admin.WinForms.Controls.Attendance
             button_Config.Name = "button_Config";
             button_Config.Size = new Size(240, 56);
             button_Config.TabIndex = 3;
-            button_Config.Text = "Cấu hình (Rules)";
+            button_Config.Text = "Cấu hình quy tắc";
             button_Config.UseVisualStyleBackColor = false;
             button_Config.Click += btnConfig_Click;
             // 

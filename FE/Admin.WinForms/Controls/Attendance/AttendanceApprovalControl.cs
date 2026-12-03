@@ -322,9 +322,14 @@ namespace Admin.WinForms.Controls.Attendance
                 Location = new Point(20, 25),
                 Width = 260
             };
-            cmb.Items.AddRange(new object[] { "Tất cả", "PENDING", "APPROVED", "REJECTED" });
-            cmb.SelectedItem = _statusFilter;
-            if (cmb.SelectedIndex < 0) cmb.SelectedIndex = 0;
+            cmb.Items.AddRange(new object[] { "Tất cả", "Chờ duyệt", "Đã duyệt", "Từ chối" });
+            cmb.SelectedIndex = _statusFilter switch
+            {
+                "PENDING" => 1,
+                "APPROVED" => 2,
+                "REJECTED" => 3,
+                _ => 0
+            };
 
             var btnOk = new Button
             {
@@ -340,7 +345,13 @@ namespace Admin.WinForms.Controls.Attendance
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
-                _statusFilter = cmb.SelectedItem?.ToString() ?? "Tất cả";
+                _statusFilter = cmb.SelectedIndex switch
+                {
+                    1 => "PENDING",
+                    2 => "APPROVED",
+                    3 => "REJECTED",
+                    _ => "Tất cả"
+                };
                 ApplyFilters();
             }
         }

@@ -137,7 +137,7 @@
             label_TotalRecords.Name = "label_TotalRecords";
             label_TotalRecords.Size = new Size(174, 37);
             label_TotalRecords.TabIndex = 1;
-            label_TotalRecords.Text = "Total Records";
+            label_TotalRecords.Text = "Tổng bản ghi";
             // 
             // label_NumberRecords
             // 
@@ -169,7 +169,7 @@
             label_TotalPresent.Name = "label_TotalPresent";
             label_TotalPresent.Size = new Size(104, 37);
             label_TotalPresent.TabIndex = 3;
-            label_TotalPresent.Text = "Present";
+            label_TotalPresent.Text = "Có mặt";
             // 
             // label_NumberPresent
             // 
@@ -201,7 +201,7 @@
             label_TotalLate.Name = "label_TotalLate";
             label_TotalLate.Size = new Size(67, 37);
             label_TotalLate.TabIndex = 5;
-            label_TotalLate.Text = "Late";
+            label_TotalLate.Text = "Đi trễ";
             // 
             // label_NumberLate
             // 
@@ -233,7 +233,7 @@
             label_TotalAbsent.Name = "label_TotalAbsent";
             label_TotalAbsent.Size = new Size(99, 37);
             label_TotalAbsent.TabIndex = 7;
-            label_TotalAbsent.Text = "Absent";
+            label_TotalAbsent.Text = "Vắng mặt";
             // 
             // label_NumberAbsent
             // 
@@ -265,7 +265,7 @@
             button_ExportPDF.Name = "button_ExportPDF";
             button_ExportPDF.Size = new Size(150, 46);
             button_ExportPDF.TabIndex = 4;
-            button_ExportPDF.Text = "Export PDF";
+            button_ExportPDF.Text = "Xuất PDF";
             button_ExportPDF.UseVisualStyleBackColor = true;
             button_ExportPDF.Click += button_ExportPDF_Click;
             // 
@@ -276,7 +276,7 @@
             button_Generate.Name = "button_Generate";
             button_Generate.Size = new Size(205, 46);
             button_Generate.TabIndex = 3;
-            button_Generate.Text = "Generate Report";
+            button_Generate.Text = "Tạo báo cáo";
             button_Generate.UseVisualStyleBackColor = true;
             // 
             // button_LockTimesheetPeriod
@@ -296,7 +296,7 @@
             button_CreateMonthlySummary.Name = "button_CreateMonthlySummary";
             button_CreateMonthlySummary.Size = new Size(220, 46);
             button_CreateMonthlySummary.TabIndex = 5;
-            button_CreateMonthlySummary.Text = "Tạo summary kỳ công";
+            button_CreateMonthlySummary.Text = "Tổng hợp kỳ công";
             button_CreateMonthlySummary.UseVisualStyleBackColor = true;
             // 
             // dateTimePicker1
@@ -339,7 +339,7 @@
             tabPage_SummaryTable.Padding = new Padding(3);
             tabPage_SummaryTable.Size = new Size(1792, 586);
             tabPage_SummaryTable.TabIndex = 0;
-            tabPage_SummaryTable.Text = "Bảng dữ liệu báo cáo (Table)";
+            tabPage_SummaryTable.Text = "Bảng dữ liệu báo cáo";
             tabPage_SummaryTable.UseVisualStyleBackColor = true;
             // 
             // label_ReportList
@@ -350,7 +350,7 @@
             label_ReportList.Name = "label_ReportList";
             label_ReportList.Size = new Size(433, 41);
             label_ReportList.TabIndex = 1;
-            label_ReportList.Text = "Monthly Timesheet Summary";
+            label_ReportList.Text = "Bảng tổng hợp công tháng";
             // 
             // button_Print
             // 
@@ -359,7 +359,7 @@
             button_Print.Name = "button_Print";
             button_Print.Size = new Size(105, 46);
             button_Print.TabIndex = 3;
-            button_Print.Text = "Print";
+            button_Print.Text = "In";
             button_Print.UseVisualStyleBackColor = true;
             // 
             // button_ExportExcel
@@ -369,7 +369,7 @@
             button_ExportExcel.Name = "button_ExportExcel";
             button_ExportExcel.Size = new Size(150, 46);
             button_ExportExcel.TabIndex = 2;
-            button_ExportExcel.Text = "Export Excel";
+            button_ExportExcel.Text = "Xuất Excel";
             button_ExportExcel.UseVisualStyleBackColor = true;
             // 
             // listView_Report
@@ -473,7 +473,7 @@
             tabPage_Charts.Padding = new Padding(3);
             tabPage_Charts.Size = new Size(1792, 586);
             tabPage_Charts.TabIndex = 1;
-            tabPage_Charts.Text = "Biểu đồ phân tích (Trends)";
+            tabPage_Charts.Text = "Biểu đồ phân tích";
             tabPage_Charts.UseVisualStyleBackColor = true;
             // 
             // tableLayout_Charts
