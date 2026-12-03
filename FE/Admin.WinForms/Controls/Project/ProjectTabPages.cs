@@ -48,14 +48,14 @@ internal abstract class ProjectPageControl : UserControl
             if (!IsDisposed)
             {
                 var message = ex.StatusCode is null
-                    ? $"Project API is not reachable at {Api.BaseAddress}. Start it with: dotnet run --project src\\Project\\Project.API\\Project.csproj --launch-profile http"
+                    ? $"Không kết nối được API dự án tại {Api.BaseAddress}. Hãy khởi chạy dịch vụ Project.API rồi tải lại."
                     : ex.StatusCode switch
                 {
-                    HttpStatusCode.Unauthorized => "Project API access was denied.",
-                    HttpStatusCode.Forbidden => "You are not allowed to view project data.",
+                    HttpStatusCode.Unauthorized => "Bạn không có quyền truy cập API dự án.",
+                    HttpStatusCode.Forbidden => "Bạn không được phép xem dữ liệu dự án.",
                     HttpStatusCode.Conflict => ex.Message,
-                    HttpStatusCode.ServiceUnavailable => "The HR employee directory is unavailable.",
-                    _ => "Cannot load project data. Check that the Project API is running, then refresh."
+                    HttpStatusCode.ServiceUnavailable => "Danh bạ nhân viên hiện không khả dụng.",
+                    _ => "Không tải được dữ liệu dự án. Hãy kiểm tra API dự án đang chạy rồi tải lại."
                 };
                 ProjectUi.SetError(StatusLabel, message);
             }
@@ -64,21 +64,21 @@ internal abstract class ProjectPageControl : UserControl
         {
             if (!IsDisposed)
             {
-                ProjectUi.SetError(StatusLabel, "The Project API returned data in an invalid format.");
+                ProjectUi.SetError(StatusLabel, "API dự án trả về dữ liệu không đúng định dạng.");
             }
         }
         catch (InvalidDataException)
         {
             if (!IsDisposed)
             {
-                ProjectUi.SetError(StatusLabel, "The Project API returned empty or invalid data.");
+                ProjectUi.SetError(StatusLabel, "API dự án trả về dữ liệu trống hoặc không hợp lệ.");
             }
         }
         catch (TaskCanceledException) when (!LifetimeToken.IsCancellationRequested)
         {
             if (!IsDisposed)
             {
-                ProjectUi.SetError(StatusLabel, "The request timed out. Check that the Project API is running, then refresh.");
+                ProjectUi.SetError(StatusLabel, "Yêu cầu quá thời gian. Hãy kiểm tra API dự án đang chạy rồi tải lại.");
             }
         }
     }
@@ -208,7 +208,7 @@ internal abstract class ProjectPageControl : UserControl
 
     protected sealed record ProjectChoice(Guid? ProjectId, string Name)
     {
-        public static ProjectChoice All { get; } = new(null, "All Projects");
+        public static ProjectChoice All { get; } = new(null, "Tất cả dự án");
         public override string ToString() => ProjectId.HasValue
             ? $"{ProjectUi.ShortId(ProjectId.Value)} - {Name}"
             : Name;
@@ -217,7 +217,7 @@ internal abstract class ProjectPageControl : UserControl
 
 internal sealed class ProjectsPageControl : ProjectPageControl
 {
-    private readonly TextBox _searchBox = ProjectUi.CreateSearchBox("Search projects by name or ID");
+    private readonly TextBox _searchBox = ProjectUi.CreateSearchBox("Tìm dự án theo tên hoặc mã");
     private readonly DataGridView _projectsGrid = ProjectUi.CreateGrid();
     private readonly DataGridView _membersGrid = ProjectUi.CreateGrid();
     private List<ProjectDto> _projects = [];
@@ -245,18 +245,18 @@ internal sealed class ProjectsPageControl : ProjectPageControl
     private void BuildLayout()
     {
         ConfigureProjectGrid();
-        ProjectUi.AddColumn(_membersGrid, "EmployeeId", "Employee ID", 1F);
-        ProjectUi.AddColumn(_membersGrid, "EmployeeCode", "Employee Code", 1F);
-        ProjectUi.AddColumn(_membersGrid, "Name", "Full Name", 1.8F);
-        ProjectUi.AddColumn(_membersGrid, "Role", "Project Role", 1.5F);
-        ProjectUi.AddColumn(_membersGrid, "HourlyRate", "Hourly Rate", 1F);
-        ProjectUi.AddColumn(_membersGrid, "JoinDate", "Join Date", 1F);
-        ProjectUi.AddColumn(_membersGrid, "LeaveDate", "Leave Date", 1F);
+        ProjectUi.AddColumn(_membersGrid, "EmployeeId", "Mã định danh", 1F);
+        ProjectUi.AddColumn(_membersGrid, "EmployeeCode", "Mã nhân viên", 1F);
+        ProjectUi.AddColumn(_membersGrid, "Name", "Họ và tên", 1.8F);
+        ProjectUi.AddColumn(_membersGrid, "Role", "Vai trò dự án", 1.5F);
+        ProjectUi.AddColumn(_membersGrid, "HourlyRate", "Đơn giá theo giờ", 1F);
+        ProjectUi.AddColumn(_membersGrid, "JoinDate", "Ngày tham gia", 1F);
+        ProjectUi.AddColumn(_membersGrid, "LeaveDate", "Ngày kết thúc", 1F);
 
         var layout = CreateLayout(46, 28, -38, 42, 34, -42, 42, 25);
         var toolbar = CreateToolbar();
         ConfigureSearch(_searchBox, 320);
-        var refresh = ProjectUi.CreateButton("⟳ Refresh");
+        var refresh = ProjectUi.CreateButton("⟳ Tải lại");
         ConfigureButton(refresh, 110);
         refresh.Click += async (_, _) => await RefreshAsync();
         toolbar.Controls.Add(_searchBox);
@@ -264,21 +264,21 @@ internal sealed class ProjectsPageControl : ProjectPageControl
 
         var projectActions = CreateToolbar();
         projectActions.FlowDirection = FlowDirection.RightToLeft;
-        AddActionButton(projectActions, "+ Add", 92, CreateProjectAsync);
-        AddActionButton(projectActions, "✎ Edit", 92, UpdateProjectAsync);
-        AddActionButton(projectActions, "▤ Delete", 92, DeleteProjectAsync);
+        AddActionButton(projectActions, "+ Thêm", 92, CreateProjectAsync);
+        AddActionButton(projectActions, "✎ Sửa", 92, UpdateProjectAsync);
+        AddActionButton(projectActions, "▤ Xóa", 92, DeleteProjectAsync);
 
         var memberActions = CreateToolbar();
         memberActions.FlowDirection = FlowDirection.RightToLeft;
-        AddActionButton(memberActions, "♙ Add Member", 190, () => EditMemberAsync(null));
-        AddActionButton(memberActions, "✎ Edit", 92, UpdateMemberAsync);
-        AddActionButton(memberActions, "♙ Remove", 92, DeleteMemberAsync);
+        AddActionButton(memberActions, "♙ Thêm thành viên", 190, () => EditMemberAsync(null));
+        AddActionButton(memberActions, "✎ Sửa", 92, UpdateMemberAsync);
+        AddActionButton(memberActions, "♙ Gỡ", 92, DeleteMemberAsync);
 
         layout.Controls.Add(toolbar, 0, 0);
-        layout.Controls.Add(ProjectUi.CreateSectionTitle("Project List"), 0, 1);
+        layout.Controls.Add(ProjectUi.CreateSectionTitle("Danh sách dự án"), 0, 1);
         layout.Controls.Add(_projectsGrid, 0, 2);
         layout.Controls.Add(projectActions, 0, 3);
-        layout.Controls.Add(ProjectUi.CreateSectionTitle("Project Members"), 0, 4);
+        layout.Controls.Add(ProjectUi.CreateSectionTitle("Thành viên dự án"), 0, 4);
         layout.Controls.Add(_membersGrid, 0, 5);
         layout.Controls.Add(memberActions, 0, 6);
         layout.Controls.Add(StatusLabel, 0, 7);
@@ -287,12 +287,12 @@ internal sealed class ProjectsPageControl : ProjectPageControl
 
     private void ConfigureProjectGrid()
     {
-        ProjectUi.AddColumn(_projectsGrid, "Code", "Project ID", 0.8F);
-        ProjectUi.AddColumn(_projectsGrid, "Name", "Project Name", 1.6F);
-        ProjectUi.AddColumn(_projectsGrid, "Start", "Start Date", 0.9F);
-        ProjectUi.AddColumn(_projectsGrid, "End", "End Date", 0.9F);
-        ProjectUi.AddColumn(_projectsGrid, "Status", "Status", 0.9F);
-        ProjectUi.AddColumn(_projectsGrid, "Budget", "Budget", 1F);
+        ProjectUi.AddColumn(_projectsGrid, "Code", "Mã dự án", 0.8F);
+        ProjectUi.AddColumn(_projectsGrid, "Name", "Tên dự án", 1.6F);
+        ProjectUi.AddColumn(_projectsGrid, "Start", "Ngày bắt đầu", 0.9F);
+        ProjectUi.AddColumn(_projectsGrid, "End", "Ngày kết thúc", 0.9F);
+        ProjectUi.AddColumn(_projectsGrid, "Status", "Trạng thái", 0.9F);
+        ProjectUi.AddColumn(_projectsGrid, "Budget", "Ngân sách", 1F);
         _projectsGrid.SelectionChanged += (_, _) => RenderMembers();
     }
 
@@ -322,7 +322,7 @@ internal sealed class ProjectsPageControl : ProjectPageControl
     {
         if (SelectedProject is not { } project)
         {
-            MessageBox.Show("Select a project first.", "Project Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn dự án trước.", "Quản lý dự án", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         using var dialog = new ProjectEditorDialog(project);
@@ -341,10 +341,10 @@ internal sealed class ProjectsPageControl : ProjectPageControl
     {
         if (SelectedProject is not { } project)
         {
-            MessageBox.Show("Select a project first.", "Project Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn dự án trước.", "Quản lý dự án", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (MessageBox.Show($"Delete project \"{project.ProjectName}\"?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+        if (MessageBox.Show($"Xóa dự án \"{project.ProjectName}\"?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
         {
             return;
         }
@@ -359,15 +359,15 @@ internal sealed class ProjectsPageControl : ProjectPageControl
     {
         if (SelectedProject is not { } project)
         {
-            MessageBox.Show("Select a project first.", "Project Members", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn dự án trước.", "Thành viên dự án", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         if (!project.EndDate.HasValue)
         {
             MessageBox.Show(
                 this,
-                "Set the project end date before adding or editing members.",
-                "Project Members",
+                "Hãy đặt ngày kết thúc dự án trước khi thêm hoặc sửa thành viên.",
+                "Thành viên dự án",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
             return;
@@ -393,8 +393,8 @@ internal sealed class ProjectsPageControl : ProjectPageControl
             {
                 MessageBox.Show(
                     this,
-                    $"No active HR employee matches \"{dialog.EmployeeIdentifier}\".",
-                    "Project Members",
+                    $"Không tìm thấy nhân viên đang hoạt động có mã \"{dialog.EmployeeIdentifier}\".",
+                    "Thành viên dự án",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
@@ -420,7 +420,7 @@ internal sealed class ProjectsPageControl : ProjectPageControl
             : null;
         if (member is null)
         {
-            MessageBox.Show("Select a project member first.", "Project Members", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn thành viên dự án trước.", "Thành viên dự án", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return Task.CompletedTask;
         }
         return EditMemberAsync(member);
@@ -431,10 +431,10 @@ internal sealed class ProjectsPageControl : ProjectPageControl
         var memberId = _membersGrid.CurrentRow?.Tag as Guid?;
         if (!memberId.HasValue)
         {
-            MessageBox.Show("Select a project member first.", "Project Members", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn thành viên dự án trước.", "Thành viên dự án", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (MessageBox.Show("Remove this member from the project?", "Confirm Removal", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+        if (MessageBox.Show("Gỡ thành viên này khỏi dự án?", "Xác nhận gỡ", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
         {
             return;
         }
@@ -457,13 +457,13 @@ internal sealed class ProjectsPageControl : ProjectPageControl
             await LoadSelectedProjectMembersAsync(token);
             if (_employeeDirectoryUnavailable)
             {
-                StatusLabel.Text = $"Showing {_projectsGrid.Rows.Count} of {_projects.Count} projects. HR employee codes and names are unavailable; employee IDs are shown.";
+                StatusLabel.Text = $"Đang hiển thị {_projectsGrid.Rows.Count}/{_projects.Count} dự án. Không có mã và tên nhân viên; đang hiển thị mã định danh.";
                 StatusLabel.ForeColor = Color.FromArgb(180, 115, 0);
             }
             else
             {
                 StatusLabel.ForeColor = ProjectUi.MutedText;
-                StatusLabel.Text = $"Showing {_projectsGrid.Rows.Count} of {_projects.Count} projects.";
+                StatusLabel.Text = $"Đang hiển thị {_projectsGrid.Rows.Count}/{_projects.Count} dự án.";
             }
         });
     }
@@ -573,10 +573,10 @@ internal sealed class ProjectsPageControl : ProjectPageControl
 internal sealed class TasksPageControl : ProjectPageControl
 {
     private readonly ComboBox _projectCombo = ProjectUi.CreateComboBox();
-    private readonly TextBox _searchBox = ProjectUi.CreateSearchBox("Search tasks");
+    private readonly TextBox _searchBox = ProjectUi.CreateSearchBox("Tìm công việc");
     private readonly DataGridView _tasksGrid = ProjectUi.CreateGrid();
     private readonly DataGridView _timesheetsGrid = ProjectUi.CreateGrid();
-    private readonly Label _totalHours = ProjectUi.CreateLabel("Total Hours: 0");
+    private readonly Label _totalHours = ProjectUi.CreateLabel("Tổng số giờ: 0");
     private List<ProjectDto> _projects = [];
     private List<TaskDto> _tasks = [];
     private List<TimesheetDto> _timesheets = [];
@@ -602,41 +602,41 @@ internal sealed class TasksPageControl : ProjectPageControl
 
     private void BuildLayout()
     {
-        ProjectUi.AddColumn(_tasksGrid, "Code", "Task ID", 0.75F);
-        ProjectUi.AddColumn(_tasksGrid, "Name", "Task Name", 1.8F);
-        ProjectUi.AddColumn(_tasksGrid, "Start", "Start Date", 1F);
-        ProjectUi.AddColumn(_tasksGrid, "Due", "Due Date", 1F);
-        ProjectUi.AddColumn(_tasksGrid, "Status", "Status", 1F);
-        ProjectUi.AddColumn(_tasksGrid, "Priority", "Priority", 0.9F);
-        ProjectUi.AddColumn(_timesheetsGrid, "EmployeeId", "Employee ID", 0.8F);
-        ProjectUi.AddColumn(_timesheetsGrid, "EmployeeCode", "Employee Code", 1F);
-        ProjectUi.AddColumn(_timesheetsGrid, "Name", "Employee", 1.3F);
-        ProjectUi.AddColumn(_timesheetsGrid, "Date", "Work Date", 1F);
-        ProjectUi.AddColumn(_timesheetsGrid, "HourlyRate", "Hourly Rate on Date", 1.2F);
-        ProjectUi.AddColumn(_timesheetsGrid, "Hours", "Hours", 0.7F);
-        ProjectUi.AddColumn(_timesheetsGrid, "Status", "Status", 1F);
-        ProjectUi.AddColumn(_timesheetsGrid, "Approver", "Approved By", 1F);
+        ProjectUi.AddColumn(_tasksGrid, "Code", "Mã công việc", 0.75F);
+        ProjectUi.AddColumn(_tasksGrid, "Name", "Tên công việc", 1.8F);
+        ProjectUi.AddColumn(_tasksGrid, "Start", "Ngày bắt đầu", 1F);
+        ProjectUi.AddColumn(_tasksGrid, "Due", "Hạn hoàn thành", 1F);
+        ProjectUi.AddColumn(_tasksGrid, "Status", "Trạng thái", 1F);
+        ProjectUi.AddColumn(_tasksGrid, "Priority", "Mức ưu tiên", 0.9F);
+        ProjectUi.AddColumn(_timesheetsGrid, "EmployeeId", "Mã định danh", 0.8F);
+        ProjectUi.AddColumn(_timesheetsGrid, "EmployeeCode", "Mã nhân viên", 1F);
+        ProjectUi.AddColumn(_timesheetsGrid, "Name", "Nhân viên", 1.3F);
+        ProjectUi.AddColumn(_timesheetsGrid, "Date", "Ngày làm", 1F);
+        ProjectUi.AddColumn(_timesheetsGrid, "HourlyRate", "Đơn giá theo giờ", 1.2F);
+        ProjectUi.AddColumn(_timesheetsGrid, "Hours", "Số giờ", 0.7F);
+        ProjectUi.AddColumn(_timesheetsGrid, "Status", "Trạng thái", 1F);
+        ProjectUi.AddColumn(_timesheetsGrid, "Approver", "Người duyệt", 1F);
 
         var layout = CreateLayout(46, 28, -34, 42, 30, -34, 42, 24);
         var toolbar = CreateToolbar();
         ConfigureCombo(_projectCombo, 330);
         ConfigureSearch(_searchBox, 190);
-        var refresh = ProjectUi.CreateButton("⟳ Refresh");
+        var refresh = ProjectUi.CreateButton("⟳ Tải lại");
         ConfigureButton(refresh, 110);
         refresh.Click += async (_, _) => await RefreshAsync();
-        toolbar.Controls.Add(ProjectUi.CreateLabel("Project"));
+        toolbar.Controls.Add(ProjectUi.CreateLabel("Dự án"));
         toolbar.Controls.Add(_projectCombo);
         toolbar.Controls.Add(_searchBox);
         toolbar.Controls.Add(refresh);
 
         var taskActions = CreateToolbar();
         taskActions.FlowDirection = FlowDirection.RightToLeft;
-        AddActionButton(taskActions, "+ Add", 100, () => EditTaskAsync(null));
-        AddActionButton(taskActions, "✎ Edit", 92, UpdateTaskAsync);
-        AddActionButton(taskActions, "▤ Delete", 92, DeleteTaskAsync);
+        AddActionButton(taskActions, "+ Thêm", 100, () => EditTaskAsync(null));
+        AddActionButton(taskActions, "✎ Sửa", 92, UpdateTaskAsync);
+        AddActionButton(taskActions, "▤ Xóa", 92, DeleteTaskAsync);
 
         var timesheetHeader = new Panel { Dock = DockStyle.Fill };
-        timesheetHeader.Controls.Add(ProjectUi.CreateSectionTitle("Task Timesheets"));
+        timesheetHeader.Controls.Add(ProjectUi.CreateSectionTitle("Bảng chấm công công việc"));
         _totalHours.Location = new Point(0, 2);
         _totalHours.AutoSize = true;
         _totalHours.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -645,12 +645,12 @@ internal sealed class TasksPageControl : ProjectPageControl
 
         var timesheetActions = CreateToolbar();
         timesheetActions.FlowDirection = FlowDirection.RightToLeft;
-        AddActionButton(timesheetActions, "+ Add", 100, CreateTimesheetAsync);
-        AddActionButton(timesheetActions, "✎ Edit", 92, UpdateTimesheetAsync);
-        AddActionButton(timesheetActions, "▤ Delete", 92, DeleteTimesheetAsync);
+        AddActionButton(timesheetActions, "+ Thêm", 100, CreateTimesheetAsync);
+        AddActionButton(timesheetActions, "✎ Sửa", 92, UpdateTimesheetAsync);
+        AddActionButton(timesheetActions, "▤ Xóa", 92, DeleteTimesheetAsync);
 
         layout.Controls.Add(toolbar, 0, 0);
-        layout.Controls.Add(ProjectUi.CreateSectionTitle("Task List"), 0, 1);
+        layout.Controls.Add(ProjectUi.CreateSectionTitle("Danh sách công việc"), 0, 1);
         layout.Controls.Add(_tasksGrid, 0, 2);
         layout.Controls.Add(taskActions, 0, 3);
         layout.Controls.Add(timesheetHeader, 0, 4);
@@ -716,8 +716,8 @@ internal sealed class TasksPageControl : ProjectPageControl
         RenderTimesheets();
         StatusLabel.ForeColor = ProjectUi.MutedText;
         StatusLabel.Text = _employeeDirectoryUnavailable
-            ? $"Showing {_tasks.Count} tasks. HR employee codes are unavailable; employee IDs are shown."
-            : $"Showing {_tasks.Count} tasks.";
+            ? $"Đang hiển thị {_tasks.Count} công việc. Không có mã nhân viên; đang hiển thị mã định danh."
+            : $"Đang hiển thị {_tasks.Count} công việc.";
     }
 
     private void RenderTasks()
@@ -762,7 +762,7 @@ internal sealed class TasksPageControl : ProjectPageControl
                 sheet.ApprovedBy.HasValue ? ProjectUi.ShortId(sheet.ApprovedBy.Value) : "—");
             _timesheetsGrid.Rows[row].Tag = sheet;
         }
-        _totalHours.Text = $"Total Hours: {rows.Sum(sheet => sheet.HoursWorked):0.##}";
+        _totalHours.Text = $"Tổng số giờ: {rows.Sum(sheet => sheet.HoursWorked):0.##}";
     }
 
     private string HourlyRateAt(TimesheetDto sheet)
@@ -787,7 +787,7 @@ internal sealed class TasksPageControl : ProjectPageControl
     {
         if (SelectedProjectId(_projectCombo) is not { } projectId)
         {
-            MessageBox.Show("Select a project first.", "Tasks", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn dự án trước.", "Công việc", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         using var dialog = new TaskEditorDialog(projectId, task);
@@ -814,7 +814,7 @@ internal sealed class TasksPageControl : ProjectPageControl
         var task = _tasksGrid.CurrentRow?.Tag as TaskDto;
         if (task is null)
         {
-            MessageBox.Show("Select a task first.", "Tasks", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn công việc trước.", "Công việc", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return Task.CompletedTask;
         }
         return EditTaskAsync(task);
@@ -824,10 +824,10 @@ internal sealed class TasksPageControl : ProjectPageControl
     {
         if (_tasksGrid.CurrentRow?.Tag is not TaskDto task)
         {
-            MessageBox.Show("Select a task first.", "Tasks", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn công việc trước.", "Công việc", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (MessageBox.Show($"Delete task \"{task.TaskName}\"?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+        if (MessageBox.Show($"Xóa công việc \"{task.TaskName}\"?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
         {
             return;
         }
@@ -843,7 +843,7 @@ internal sealed class TasksPageControl : ProjectPageControl
         var task = _tasksGrid.CurrentRow?.Tag as TaskDto;
         if (task is null)
         {
-            MessageBox.Show("Select a task first.", "Timesheets", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn công việc trước.", "Bảng chấm công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         await LoadSafelyAsync(async token =>
@@ -865,7 +865,7 @@ internal sealed class TasksPageControl : ProjectPageControl
     {
         if (_timesheetsGrid.CurrentRow?.Tag is not TimesheetDto sheet)
         {
-            MessageBox.Show("Select a timesheet first.", "Timesheets", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn bảng chấm công trước.", "Bảng chấm công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         using var dialog = new TimesheetEditorDialog(null, [], sheet);
@@ -884,10 +884,10 @@ internal sealed class TasksPageControl : ProjectPageControl
     {
         if (_timesheetsGrid.CurrentRow?.Tag is not TimesheetDto sheet)
         {
-            MessageBox.Show("Select a timesheet first.", "Timesheets", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn bảng chấm công trước.", "Bảng chấm công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (MessageBox.Show("Delete the selected timesheet?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+        if (MessageBox.Show("Xóa bảng chấm công đã chọn?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
         {
             return;
         }
@@ -911,10 +911,10 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
 {
     private readonly ComboBox _projectCombo = ProjectUi.CreateComboBox();
     private readonly ComboBox _statusCombo = ProjectUi.CreateComboBox();
-    private readonly TextBox _searchBox = ProjectUi.CreateSearchBox("Search by employee name or ID");
+    private readonly TextBox _searchBox = ProjectUi.CreateSearchBox("Tìm theo tên hoặc mã nhân viên");
     private readonly DataGridView _grid = ProjectUi.CreateGrid();
-    private readonly TextBox _reasonBox = ProjectUi.CreateSearchBox("Enter a rejection reason");
-    private readonly Label _detailLabel = ProjectUi.CreateLabel("Select a timesheet to view its details.");
+    private readonly TextBox _reasonBox = ProjectUi.CreateSearchBox("Nhập lý do từ chối");
+    private readonly Label _detailLabel = ProjectUi.CreateLabel("Chọn bảng chấm công để xem chi tiết.");
     private List<ProjectDto> _projects = [];
     private List<TimesheetDto> _timesheets = [];
     private Dictionary<Guid, EmployeeDirectoryDto> _employeeDirectory = [];
@@ -945,14 +945,14 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
 
     private void BuildLayout()
     {
-        ProjectUi.AddColumn(_grid, "EmployeeId", "Employee ID", 0.8F);
-        ProjectUi.AddColumn(_grid, "EmployeeCode", "Employee Code", 1F);
-        ProjectUi.AddColumn(_grid, "Name", "Employee", 1.3F);
-        ProjectUi.AddColumn(_grid, "Date", "Work Date", 1F);
-        ProjectUi.AddColumn(_grid, "Project", "Project", 1.7F);
-        ProjectUi.AddColumn(_grid, "Task", "Task", 1.4F);
-        ProjectUi.AddColumn(_grid, "Hours", "Hours", 0.6F);
-        ProjectUi.AddColumn(_grid, "Status", "Status", 0.8F);
+        ProjectUi.AddColumn(_grid, "EmployeeId", "Mã định danh", 0.8F);
+        ProjectUi.AddColumn(_grid, "EmployeeCode", "Mã nhân viên", 1F);
+        ProjectUi.AddColumn(_grid, "Name", "Nhân viên", 1.3F);
+        ProjectUi.AddColumn(_grid, "Date", "Ngày làm", 1F);
+        ProjectUi.AddColumn(_grid, "Project", "Dự án", 1.7F);
+        ProjectUi.AddColumn(_grid, "Task", "Công việc", 1.4F);
+        ProjectUi.AddColumn(_grid, "Hours", "Số giờ", 0.6F);
+        ProjectUi.AddColumn(_grid, "Status", "Trạng thái", 0.8F);
 
         var layout = CreateLayout(46, 28, -48, -40, 42, 24);
         var toolbar = CreateToolbar();
@@ -960,10 +960,10 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
         ConfigureCombo(_statusCombo, 150);
         ConfigureSearch(_searchBox, 190);
         _updatingFilters = true;
-        _statusCombo.Items.AddRange(["Pending", "Approved", "Rejected", "All"]);
+        _statusCombo.Items.AddRange(["Chờ duyệt", "Đã duyệt", "Từ chối", "Tất cả"]);
         _statusCombo.SelectedIndex = 0;
         _updatingFilters = false;
-        var refresh = ProjectUi.CreateButton("⟳ Refresh");
+        var refresh = ProjectUi.CreateButton("⟳ Tải lại");
         ConfigureButton(refresh, 110);
         refresh.Click += async (_, _) => await RefreshAsync();
         toolbar.Controls.Add(_projectCombo);
@@ -985,30 +985,30 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
         details.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
         details.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
         details.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        details.Controls.Add(ProjectUi.CreateSectionTitle("Timesheet Details"), 0, 0);
+        details.Controls.Add(ProjectUi.CreateSectionTitle("Chi tiết bảng chấm công"), 0, 0);
         details.SetColumnSpan(details.GetControlFromPosition(0, 0)!, 3);
         _detailLabel.Dock = DockStyle.Fill;
         _detailLabel.AutoSize = false;
         _detailLabel.TextAlign = ContentAlignment.TopLeft;
         details.Controls.Add(_detailLabel, 0, 1);
         details.SetColumnSpan(_detailLabel, 3);
-        details.Controls.Add(ProjectUi.CreateLabel("Rejection Reason"), 0, 2);
+        details.Controls.Add(ProjectUi.CreateLabel("Lý do từ chối"), 0, 2);
         _reasonBox.Dock = DockStyle.Fill;
         details.Controls.Add(_reasonBox, 1, 2);
 
         var actions = CreateToolbar();
         actions.FlowDirection = FlowDirection.RightToLeft;
-        var approve = ProjectUi.CreateButton("✓ Approve", primary: true);
+        var approve = ProjectUi.CreateButton("✓ Duyệt", primary: true);
         ConfigureButton(approve, 120);
         approve.Click += async (_, _) => await ReviewSelectedAsync(approved: true);
-        var reject = ProjectUi.CreateButton("× Reject");
+        var reject = ProjectUi.CreateButton("× Từ chối");
         ConfigureButton(reject, 135);
         reject.Click += async (_, _) => await ReviewSelectedAsync(approved: false);
         actions.Controls.Add(approve);
         actions.Controls.Add(reject);
 
         layout.Controls.Add(toolbar, 0, 0);
-        layout.Controls.Add(ProjectUi.CreateSectionTitle("Timesheets Pending Approval"), 0, 1);
+        layout.Controls.Add(ProjectUi.CreateSectionTitle("Bảng chấm công chờ duyệt"), 0, 1);
         layout.Controls.Add(_grid, 0, 2);
         layout.Controls.Add(details, 0, 3);
         layout.Controls.Add(actions, 0, 4);
@@ -1052,8 +1052,8 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
         RenderTimesheets();
         StatusLabel.ForeColor = ProjectUi.MutedText;
         StatusLabel.Text = _employeeDirectoryUnavailable
-            ? $"Showing {_grid.Rows.Count} timesheets. HR employee codes are unavailable; employee IDs are shown."
-            : $"Showing {_grid.Rows.Count} timesheets.";
+            ? $"Đang hiển thị {_grid.Rows.Count} bảng chấm công. Không có mã nhân viên; đang hiển thị mã định danh."
+            : $"Đang hiển thị {_grid.Rows.Count} bảng chấm công.";
     }
 
     private void RenderTimesheets()
@@ -1089,13 +1089,13 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
     {
         if (_grid.CurrentRow?.Tag is not TimesheetDto sheet)
         {
-            _detailLabel.Text = "Select a timesheet to view its details.";
+            _detailLabel.Text = "Chọn bảng chấm công để xem chi tiết.";
             return;
         }
         var employee = _employeeDirectory.GetValueOrDefault(sheet.EmployeeId);
         _detailLabel.Text =
-            $"Employee: {employee?.EmployeeCode ?? ProjectUi.ShortId(sheet.EmployeeId)} - {employee?.FullName ?? "—"}    Work Date: {ProjectUi.Date(sheet.WorkDate)}    Status: {ProjectUi.Status(sheet.Status)}{Environment.NewLine}" +
-            $"Project: {sheet.ProjectName}    Task: {sheet.TaskName}    Hours Submitted: {sheet.HoursWorked:0.##}{Environment.NewLine}" +
+            $"Nhân viên: {employee?.EmployeeCode ?? ProjectUi.ShortId(sheet.EmployeeId)} - {employee?.FullName ?? "—"}    Ngày làm: {ProjectUi.Date(sheet.WorkDate)}    Trạng thái: {ProjectUi.Status(sheet.Status)}{Environment.NewLine}" +
+            $"Dự án: {sheet.ProjectName}    Công việc: {sheet.TaskName}    Số giờ đã gửi: {sheet.HoursWorked:0.##}{Environment.NewLine}" +
             $"Notes: {sheet.Description ?? "—"}";
         if (!string.IsNullOrEmpty(sheet.RejectReason))
         {
@@ -1107,17 +1107,17 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
     {
         if (_grid.CurrentRow?.Tag is not TimesheetDto sheet)
         {
-            MessageBox.Show("Select a timesheet first.", "Timesheet Approval", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Vui lòng chọn bảng chấm công trước.", "Duyệt bảng chấm công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         if (!approved && string.IsNullOrWhiteSpace(_reasonBox.Text))
         {
-            MessageBox.Show("Enter a rejection reason.", "Timesheet Approval", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Vui lòng nhập lý do từ chối.", "Duyệt bảng chấm công", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (!approved && _reasonBox.Text.Trim().Length > 500)
         {
-            MessageBox.Show("The rejection reason cannot exceed 500 characters.", "Timesheet Approval", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Lý do từ chối không được dài quá 500 ký tự.", "Duyệt bảng chấm công", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         using var dialog = new ApproverIdDialog(
@@ -1133,8 +1133,8 @@ internal sealed class TimesheetApprovalPageControl : ProjectPageControl
             {
                 MessageBox.Show(
                     this,
-                    $"No active HR employee matches \"{dialog.EmployeeIdentifier}\".",
-                    "Timesheet Approval",
+                    $"Không tìm thấy nhân viên đang hoạt động có mã \"{dialog.EmployeeIdentifier}\".",
+                    "Duyệt bảng chấm công",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
@@ -1175,24 +1175,24 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
 
     private void BuildLayout()
     {
-        ProjectUi.AddColumn(_grid, "EmployeeId", "Employee ID", 0.8F);
-        ProjectUi.AddColumn(_grid, "EmployeeCode", "Employee Code", 1F);
-        ProjectUi.AddColumn(_grid, "Name", "Full Name", 1.8F);
-        ProjectUi.AddColumn(_grid, "Role", "Project Role", 1.4F);
-        ProjectUi.AddColumn(_grid, "Hours", "Hours", 0.8F);
-        ProjectUi.AddColumn(_grid, "Rate", "Hourly Rate", 1F);
-        ProjectUi.AddColumn(_grid, "Cost", "Labor Cost", 1.2F);
+        ProjectUi.AddColumn(_grid, "EmployeeId", "Mã định danh", 0.8F);
+        ProjectUi.AddColumn(_grid, "EmployeeCode", "Mã nhân viên", 1F);
+        ProjectUi.AddColumn(_grid, "Name", "Họ và tên", 1.8F);
+        ProjectUi.AddColumn(_grid, "Role", "Vai trò dự án", 1.4F);
+        ProjectUi.AddColumn(_grid, "Hours", "Số giờ", 0.8F);
+        ProjectUi.AddColumn(_grid, "Rate", "Đơn giá theo giờ", 1F);
+        ProjectUi.AddColumn(_grid, "Cost", "Chi phí nhân công", 1.2F);
 
         var layout = CreateLayout(46, 92, 40, 30, -1, 42, 24);
         var toolbar = CreateToolbar();
         ConfigureCombo(_projectCombo, 300);
-        var load = ProjectUi.CreateButton("▤ View Report");
+        var load = ProjectUi.CreateButton("▤ Xem báo cáo");
         ConfigureButton(load, 150);
         load.Click += async (_, _) => await RefreshPayrollAsync();
         toolbar.Controls.Add(_projectCombo);
-        toolbar.Controls.Add(ProjectUi.CreateLabel("From"));
+        toolbar.Controls.Add(ProjectUi.CreateLabel("Từ ngày"));
         toolbar.Controls.Add(_fromDate);
-        toolbar.Controls.Add(ProjectUi.CreateLabel("To"));
+        toolbar.Controls.Add(ProjectUi.CreateLabel("Đến ngày"));
         toolbar.Controls.Add(_toDate);
         toolbar.Controls.Add(load);
 
@@ -1201,30 +1201,30 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
         {
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
         }
-        AddMetricCard(cards, _hoursCard, "Total Hours", 0);
-        AddMetricCard(cards, _costCard, "Labor Cost", 1);
-        AddMetricCard(cards, _budgetCard, "Project Budget", 2);
-        AddMetricCard(cards, _remainingCard, "Remaining Budget", 3);
+        AddMetricCard(cards, _hoursCard, "Tổng số giờ", 0);
+        AddMetricCard(cards, _costCard, "Chi phí nhân công", 1);
+        AddMetricCard(cards, _budgetCard, "Ngân sách dự án", 2);
+        AddMetricCard(cards, _remainingCard, "Ngân sách còn lại", 3);
 
         var usedBudget = new Label
         {
             Dock = DockStyle.Fill,
-            Text = "Budget Utilization",
+            Text = "Mức sử dụng ngân sách",
             ForeColor = ProjectUi.MutedText,
             TextAlign = ContentAlignment.MiddleLeft
         };
         layout.Controls.Add(toolbar, 0, 0);
         layout.Controls.Add(cards, 0, 1);
         layout.Controls.Add(usedBudget, 0, 2);
-        layout.Controls.Add(ProjectUi.CreateSectionTitle("Member Cost Details (Approved Timesheets Only)"), 0, 3);
+        layout.Controls.Add(ProjectUi.CreateSectionTitle("Chi phí theo thành viên (chỉ bảng chấm công đã duyệt)"), 0, 3);
         layout.Controls.Add(_grid, 0, 4);
 
         var actions = CreateToolbar();
         actions.FlowDirection = FlowDirection.RightToLeft;
-        var export = ProjectUi.CreateButton("↓ Export CSV");
+        var export = ProjectUi.CreateButton("↓ Xuất CSV");
         ConfigureButton(export, 145);
         export.Click += (_, _) => ExportCsv();
-        var print = ProjectUi.CreateButton("▤ Print");
+        var print = ProjectUi.CreateButton("▤ In");
         ConfigureButton(print, 90);
         print.Click += (_, _) => PrintReport();
         actions.Controls.Add(print);
@@ -1271,7 +1271,7 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
     {
         if (_fromDate.Value.Date > _toDate.Value.Date)
         {
-            ProjectUi.SetError(StatusLabel, "The start date must be on or before the end date.");
+            ProjectUi.SetError(StatusLabel, "Ngày bắt đầu phải bằng hoặc trước ngày kết thúc.");
             return;
         }
         var selectedProjectId = SelectedProjectId(_projectCombo);
@@ -1298,12 +1298,12 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
         if (employees is null)
         {
             StatusLabel.ForeColor = Color.FromArgb(180, 115, 0);
-            StatusLabel.Text = $"{_payroll.Count} approved timesheet entries. HR employee codes and names are unavailable; employee IDs are shown.";
+            StatusLabel.Text = $"Có {_payroll.Count} dòng bảng chấm công đã duyệt. Không có mã và tên nhân viên; đang hiển thị mã định danh.";
         }
         else
         {
             StatusLabel.ForeColor = ProjectUi.MutedText;
-            StatusLabel.Text = $"{_payroll.Count} approved timesheet entries in the selected period.";
+            StatusLabel.Text = $"Có {_payroll.Count} dòng bảng chấm công đã duyệt trong kỳ đã chọn.";
         }
     }
 
@@ -1325,7 +1325,7 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
                 ProjectUi.Money(cost));
         }
         _grid.Rows.Add(
-            "Total",
+            "Tổng cộng",
             "",
             "",
             "",
@@ -1352,13 +1352,13 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
         {
             Filter = "CSV file (*.csv)|*.csv",
             FileName = "labor-cost-report.csv",
-            Title = "Export Labor Cost Report"
+            Title = "Xuất báo cáo chi phí nhân công"
         };
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
         }
-        var lines = new List<string> { "EmployeeId,EmployeeCode,FullName,Hours,HourlyRate,TotalCost" };
+        var lines = new List<string> { "Mã định danh,Mã nhân viên,Họ và tên,Số giờ,Đơn giá theo giờ,Tổng chi phí" };
         lines.AddRange(_payroll
             .GroupBy(item => item.EmployeeId)
             .Select(group =>
@@ -1369,7 +1369,7 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
         }
         catch (IOException ex)
         {
-            MessageBox.Show($"Could not write the report: {ex.Message}", "Export Report", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Không thể ghi báo cáo: {ex.Message}", "Xuất báo cáo", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -1389,11 +1389,11 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
             using var bodyFont = new Font("Segoe UI", 9F);
             using var brush = new SolidBrush(Color.Black);
             var y = 40F;
-            graphics.DrawString("Labor Cost Report (Approved Timesheets)", headingFont, brush, 40, y);
+            graphics.DrawString("Báo cáo chi phí nhân công (bảng chấm công đã duyệt)", headingFont, brush, 40, y);
             y += 38;
-            graphics.DrawString($"From {ProjectUi.Date(_fromDate.Value)} to {ProjectUi.Date(_toDate.Value)}", bodyFont, brush, 40, y);
+            graphics.DrawString($"Từ ngày {ProjectUi.Date(_fromDate.Value)} đến ngày {ProjectUi.Date(_toDate.Value)}", bodyFont, brush, 40, y);
             y += 28;
-            graphics.DrawString("Employee ID    Employee Code       Full Name                         Role                    Hours       Cost", bodyFont, brush, 40, y);
+            graphics.DrawString("Mã định danh  Mã nhân viên  Họ và tên  Vai trò  Số giờ  Chi phí", bodyFont, brush, 40, y);
             y += 22;
             while (rowIndex < groups.Length && y < e.MarginBounds.Bottom - 48)
             {
@@ -1416,7 +1416,7 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
             {
                 y += 8;
                 graphics.DrawString(
-                    $"Total Hours: {_payroll.Sum(item => item.HoursWorked):0.##}     Total Cost: {ProjectUi.Money(_payroll.Sum(item => item.TotalProjectIncome))}",
+                    $"Tổng số giờ: {_payroll.Sum(item => item.HoursWorked):0.##}     Tổng chi phí: {ProjectUi.Money(_payroll.Sum(item => item.TotalProjectIncome))}",
                     bodyFont,
                     brush,
                     40,
@@ -1432,7 +1432,7 @@ internal sealed class LaborCostsPageControl : ProjectPageControl
             }
             catch (System.Drawing.Printing.InvalidPrinterException ex)
             {
-                MessageBox.Show($"Could not print the report: {ex.Message}", "Print Report", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Không thể in báo cáo: {ex.Message}", "In báo cáo", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
@@ -1469,13 +1469,13 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
         var layout = CreateLayout(46, 82, -55, -42, 24);
         var toolbar = CreateToolbar();
         ConfigureCombo(_projectCombo, 300);
-        var view = ProjectUi.CreateButton("▤ View");
+        var view = ProjectUi.CreateButton("▤ Xem");
         ConfigureButton(view, 100);
         view.Click += async (_, _) => await RefreshStatsAsync();
         toolbar.Controls.Add(_projectCombo);
-        toolbar.Controls.Add(ProjectUi.CreateLabel("From"));
+        toolbar.Controls.Add(ProjectUi.CreateLabel("Từ ngày"));
         toolbar.Controls.Add(_fromDate);
-        toolbar.Controls.Add(ProjectUi.CreateLabel("To"));
+        toolbar.Controls.Add(ProjectUi.CreateLabel("Đến ngày"));
         toolbar.Controls.Add(_toDate);
         toolbar.Controls.Add(view);
 
@@ -1484,16 +1484,16 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
         {
             metrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333F));
         }
-        AddMetric(metrics, _runningProjects, "Active Projects", 0, ProjectUi.Text);
-        AddMetric(metrics, _overdueTasks, "Overdue Tasks", 1, Color.FromArgb(190, 45, 45));
-        AddMetric(metrics, _pendingTimesheets, "Pending Timesheets", 2, Color.FromArgb(180, 115, 0));
+        AddMetric(metrics, _runningProjects, "Dự án đang thực hiện", 0, ProjectUi.Text);
+        AddMetric(metrics, _overdueTasks, "Công việc quá hạn", 1, Color.FromArgb(190, 45, 45));
+        AddMetric(metrics, _pendingTimesheets, "Bảng chấm công chờ duyệt", 2, Color.FromArgb(180, 115, 0));
 
         var upperCharts = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = ProjectUi.Background };
         upperCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         upperCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        AddChartPanel(upperCharts, _costPanel, "Monthly Labor Costs", 0);
-        AddChartPanel(upperCharts, _taskPanel, "Task Progress", 1);
-        AddChartPanel(layout, _memberPanel, "Approved Hours by Project Member", 0, 3);
+        AddChartPanel(upperCharts, _costPanel, "Chi phí nhân công theo tháng", 0);
+        AddChartPanel(upperCharts, _taskPanel, "Tiến độ công việc", 1);
+        AddChartPanel(layout, _memberPanel, "Số giờ đã duyệt theo thành viên dự án", 0, 3);
 
         layout.Controls.Add(toolbar, 0, 0);
         layout.Controls.Add(metrics, 0, 1);
@@ -1561,7 +1561,7 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
     {
         if (_fromDate.Value.Date > _toDate.Value.Date)
         {
-            ProjectUi.SetError(StatusLabel, "The start date must be on or before the end date.");
+            ProjectUi.SetError(StatusLabel, "Ngày bắt đầu phải bằng hoặc trước ngày kết thúc.");
             return;
         }
         var projectId = SelectedProjectId(_projectCombo);
@@ -1586,18 +1586,18 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
         RenderStats();
         StatusLabel.ForeColor = ProjectUi.MutedText;
         StatusLabel.Text = _employeeDirectoryUnavailable
-            ? "Statistics are based on project, task, and approved timesheet data. HR employee codes are unavailable; employee IDs are shown."
-            : "Statistics are based on project, task, and approved timesheet data.";
+            ? "Thống kê dựa trên dữ liệu dự án, công việc và bảng chấm công đã duyệt. Không có mã nhân viên; đang hiển thị mã định danh."
+            : "Thống kê dựa trên dữ liệu dự án, công việc và bảng chấm công đã duyệt.";
     }
 
     private void RenderStats()
     {
         _runningProjects.Text = _projects.Count(project =>
-            IsStatus(ProjectUi.Status(project.Status), "Active", "In Progress", "Running")).ToString();
+            IsStatus(ProjectUi.Status(project.Status), "Đang thực hiện", "Đang làm")).ToString();
         _overdueTasks.Text = _tasks.Count(task =>
             task.DueDate.HasValue
             && task.DueDate.Value.Date < DateTime.Today
-            && !IsStatus(ProjectUi.Status(task.Status), "Completed", "Done")).ToString();
+            && !IsStatus(ProjectUi.Status(task.Status), "Hoàn thành")).ToString();
         _pendingTimesheets.Text = _pending.Count.ToString();
 
         RenderCostBars();
@@ -1646,21 +1646,21 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
     private void RenderTaskProgress()
     {
         _taskPanel.Controls.Clear();
-        var completed = _tasks.Count(task => IsStatus(ProjectUi.Status(task.Status), "Completed", "Done"));
+        var completed = _tasks.Count(task => IsStatus(ProjectUi.Status(task.Status), "Hoàn thành"));
         var overdue = _tasks.Count(task =>
             task.DueDate.HasValue
             && task.DueDate.Value.Date < DateTime.Today
-            && !IsStatus(ProjectUi.Status(task.Status), "Completed", "Done"));
+            && !IsStatus(ProjectUi.Status(task.Status), "Hoàn thành"));
         var inProgress = _tasks.Count(task =>
-            IsStatus(ProjectUi.Status(task.Status), "In Progress", "Doing")
+            IsStatus(ProjectUi.Status(task.Status), "Đang làm")
             && !(task.DueDate.HasValue && task.DueDate.Value.Date < DateTime.Today));
         var notStarted = Math.Max(0, _tasks.Count - completed - inProgress - overdue);
         var segments = new[]
         {
-            (Name: "Completed", Count: completed, Color: Color.FromArgb(0, 165, 25)),
-            (Name: "In Progress", Count: inProgress, Color: Color.FromArgb(47, 126, 212)),
-            (Name: "Not Started", Count: notStarted, Color: Color.FromArgb(255, 180, 0)),
-            (Name: "Overdue", Count: overdue, Color: Color.FromArgb(205, 59, 59))
+            (Name: "Hoàn thành", Count: completed, Color: Color.FromArgb(0, 165, 25)),
+            (Name: "Đang làm", Count: inProgress, Color: Color.FromArgb(47, 126, 212)),
+            (Name: "Chưa bắt đầu", Count: notStarted, Color: Color.FromArgb(255, 180, 0)),
+            (Name: "Quá hạn", Count: overdue, Color: Color.FromArgb(205, 59, 59))
         };
         var total = Math.Max(1, _tasks.Count);
         var chart = new Panel
@@ -1720,7 +1720,7 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
         _taskPanel.Controls.Add(legend);
         if (_tasks.Count == 0)
         {
-            legend.Controls.Add(ProjectUi.CreateLabel("No tasks available.", muted: true));
+            legend.Controls.Add(ProjectUi.CreateLabel("Chưa có công việc.", muted: true));
         }
     }
 
@@ -1759,7 +1759,7 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
             };
             var hours = new Label
             {
-                Text = $"{item.Hours:0.##} hours",
+                Text = $"{item.Hours:0.##} giờ",
                 Left = bar.Right + 8,
                 Top = y,
                 Width = 75,
@@ -1774,7 +1774,7 @@ internal sealed class ProjectStatisticsPageControl : ProjectPageControl
         }
         if (groups.Length == 0)
         {
-            _memberPanel.Controls.Add(ProjectUi.CreateLabel("No approved timesheets in this period."));
+            _memberPanel.Controls.Add(ProjectUi.CreateLabel("Không có bảng chấm công đã duyệt trong kỳ này."));
         }
     }
 }

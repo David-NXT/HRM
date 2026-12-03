@@ -57,17 +57,17 @@ namespace Project
             lblTitle.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
             lblTitle.Location = new Point(24, 10);
-            lblTitle.Text = "KHAI BÁO TIMESHEET";
+            lblTitle.Text = "NHẬP BẢNG CHẤM CÔNG";
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new Font("Segoe UI", 10F);
             lblSubtitle.ForeColor = Color.FromArgb(220, 235, 248);
             lblSubtitle.Location = new Point(29, 55);
-            lblSubtitle.Text = "Giờ khai báo chỉ được gửi khi khớp với dữ liệu chấm công attendance.";
+            lblSubtitle.Text = "Số giờ gửi lên phải khớp với dữ liệu chấm công.";
 
             grpSubmission.Dock = DockStyle.Top;
             grpSubmission.Height = 244;
             grpSubmission.Padding = new Padding(12);
-            grpSubmission.Text = "Thông tin khai báo";
+            grpSubmission.Text = "Nhập bảng chấm công";
             grpSubmission.Controls.Add(CreateSubmissionLayout());
 
             lvTimesheets.Dock = DockStyle.Fill;
@@ -78,7 +78,7 @@ namespace Project
             lvTimesheets.Columns.Add("Ngày làm", 100);
             lvTimesheets.Columns.Add("Dự án", 180);
             lvTimesheets.Columns.Add("Công việc", 180);
-            lvTimesheets.Columns.Add("Giờ", 65);
+            lvTimesheets.Columns.Add("Số giờ", 65);
             lvTimesheets.Columns.Add("Trạng thái", 105);
             lvTimesheets.Columns.Add("Mô tả", 280);
             lvTimesheets.Columns.Add("Lý do từ chối", 220);
@@ -88,11 +88,11 @@ namespace Project
             footer.Controls.Add(lblSummary);
             lblStatus.Dock = DockStyle.Fill;
             lblStatus.TextAlign = ContentAlignment.MiddleLeft;
-            lblStatus.Text = "Đang chờ tải dữ liệu...";
+            lblStatus.Text = "Đang chờ dữ liệu...";
             lblSummary.Dock = DockStyle.Right;
             lblSummary.TextAlign = ContentAlignment.MiddleRight;
             lblSummary.Width = 180;
-            lblSummary.Text = "Tổng số khai báo: 0";
+            lblSummary.Text = "Bảng chấm công: 0";
 
             Controls.Add(lvTimesheets);
             Controls.Add(footer);
@@ -106,7 +106,7 @@ namespace Project
             MinimumSize = new Size(1000, 650);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Khai báo Timesheet";
+            Text = "Nhập bảng chấm công";
             ResumeLayout(false);
         }
 
@@ -152,7 +152,7 @@ namespace Project
             txtDescription = new TextBox { Multiline = true, MaxLength = 1000, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical };
             btnSubmit = new Button
             {
-                Text = "Kiểm tra & gửi",
+                Text = "Kiểm tra và gửi",
                 Width = 140,
                 Height = 32,
                 BackColor = Color.FromArgb(25, 135, 84),
@@ -174,7 +174,7 @@ namespace Project
             AddField(layout, "Ngày làm:", dtpWorkDate, 0, 1);
             AddField(layout, "Công việc:", cmbTask, 2, 1);
             AddField(layout, "Số giờ:", txtHours, 0, 2);
-            AddField(layout, "Giờ attendance:", lblAttendanceHours, 2, 2);
+            AddField(layout, "Giờ chấm công:", lblAttendanceHours, 2, 2);
             layout.Controls.Add(CreateLabel("Mô tả:"), 0, 3);
             layout.Controls.Add(txtDescription, 1, 3);
             layout.SetColumnSpan(txtDescription, 3);

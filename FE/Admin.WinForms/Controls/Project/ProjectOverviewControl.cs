@@ -6,11 +6,11 @@ public sealed class ProjectOverviewControl : UserControl
 {
     private static readonly string[] TabNames =
     [
-        "Projects",
-        "Tasks",
-        "Timesheet Approval",
-        "Labor Costs",
-        "Statistics"
+        "Dự án",
+        "Công việc",
+        "Duyệt bảng chấm công",
+        "Chi phí nhân công",
+        "Thống kê"
     ];
 
     private readonly ProjectApiClient _api = new();
