@@ -22,27 +22,27 @@
       <div>
         <p class="nav-label">Chấm công</p>
         <nav>
-          <button class="nav-item active" data-page="overview">
+          <button class="nav-item active" data-page="overview" onclick="switchPage('overview')">
             <span class="nav-icon">▦</span>
             <span class="nav-text">Tổng quan</span>
           </button>
-          <button class="nav-item" data-page="checkin">
+          <button class="nav-item" data-page="checkin" onclick="switchPage('checkin')">
             <span class="nav-icon">◷</span>
             <span class="nav-text">Chấm công</span>
           </button>
-          <button class="nav-item" data-page="requests">
+          <button class="nav-item" data-page="requests" onclick="switchPage('requests')">
             <span class="nav-icon">▤</span>
             <span class="nav-text">Đơn yêu cầu</span>
           </button>
-          <button class="nav-item" data-page="approvals">
+          <button class="nav-item" data-page="approvals" onclick="switchPage('approvals')">
             <span class="nav-icon">✓</span>
             <span class="nav-text">Phê duyệt</span>
           </button>
-          <button class="nav-item" data-page="reports">
+          <button class="nav-item" data-page="reports" onclick="switchPage('reports')">
             <span class="nav-icon">▥</span>
             <span class="nav-text">Báo cáo kỳ công</span>
           </button>
-          <button class="nav-item" data-page="config">
+          <button class="nav-item" data-page="config" onclick="switchPage('config')">
             <span class="nav-icon">⚙</span>
             <span class="nav-text">Cấu hình</span>
           </button>
@@ -76,9 +76,9 @@
               <p>Theo dõi tình hình chấm công và lọc dữ liệu theo ngày.</p>
             </div>
             <div class="toolbar">
-              <button class="btn" id="overview-export">Xuất CSV</button>
+              <button class="btn" id="overview-export" onclick="exportOverviewCsv()">Xuất CSV</button>
               <button class="btn" onclick="window.print()">In báo cáo</button>
-              <button class="btn primary" id="overview-refresh">Làm mới</button>
+              <button class="btn primary" id="overview-refresh" onclick="searchOverview(true)">Làm mới</button>
             </div>
           </div>
 
@@ -133,9 +133,9 @@
               </div>
               <div class="field wide">
                 <label for="overview-keyword">Tìm nhân viên</label>
-                <input class="control" type="search" id="overview-keyword" placeholder="Mã hoặc tên nhân viên">
+                <input class="control" type="search" id="overview-keyword" placeholder="Mã hoặc tên nhân viên" onkeydown="if (event.key === 'Enter') searchOverview(false)">
               </div>
-              <button class="btn primary" id="overview-search">Tìm kiếm</button>
+              <button class="btn primary" id="overview-search" onclick="searchOverview(false)">Tìm kiếm</button>
             </div>
 
             <div class="panel-head">
@@ -172,7 +172,7 @@
               <p>Thực hiện check-in, check-out và xem lịch sử gần đây.</p>
             </div>
             <div class="toolbar">
-              <button class="btn" id="checkin-refresh">Làm mới</button>
+              <button class="btn" id="checkin-refresh" onclick="refreshCheckinPage()">Làm mới</button>
             </div>
           </div>
 
@@ -184,7 +184,7 @@
 
               <div class="field">
                 <label for="checkin-employee">Nhân viên</label>
-                <select class="control" id="checkin-employee">
+                <select class="control" id="checkin-employee" onchange="updateSelectedEmployee()">
                   <option value="">Chọn nhân viên</option>
                 </select>
               </div>
@@ -199,8 +199,8 @@
               <div class="check-state" id="checkin-state">Chọn nhân viên để xem trạng thái chấm công hôm nay.</div>
 
               <div class="actions">
-                <button class="btn primary" id="checkin-button" disabled>Check-in</button>
-                <button class="btn" id="checkout-button" disabled>Check-out</button>
+                <button class="btn primary" id="checkin-button" onclick="handleCheckIn()" disabled>Check-in</button>
+                <button class="btn" id="checkout-button" onclick="handleCheckOut()" disabled>Check-out</button>
               </div>
             </div>
 
@@ -241,10 +241,10 @@
           </div>
 
           <div class="subnav" id="request-tabs">
-            <button class="active" data-sub="leave">Nghỉ phép</button>
-            <button data-sub="overtime">Làm thêm giờ</button>
-            <button data-sub="explanation">Giải trình chấm công</button>
-            <button data-sub="history">Lịch sử đơn</button>
+            <button class="active" data-sub="leave" onclick="switchRequestTab('leave')">Nghỉ phép</button>
+            <button data-sub="overtime" onclick="switchRequestTab('overtime')">Làm thêm giờ</button>
+            <button data-sub="explanation" onclick="switchRequestTab('explanation')">Giải trình chấm công</button>
+            <button data-sub="history" onclick="switchRequestTab('history')">Lịch sử đơn</button>
           </div>
 
           <!-- Tab 3.1: Nghỉ phép -->
@@ -252,7 +252,7 @@
             <div class="panel">
               <div class="panel-head"><h2>Tạo đơn nghỉ phép</h2></div>
               <div class="panel-body">
-                <form id="leave-form" class="form-grid">
+                <form id="leave-form" class="form-grid" onsubmit="submitLeaveForm(event)">
                   <div class="field full">
                     <label>Nhân viên</label>
                     <select class="control" name="employeeId" data-employee required></select>
@@ -295,7 +295,7 @@
             <div class="panel">
               <div class="panel-head"><h2>Đăng ký làm thêm giờ</h2></div>
               <div class="panel-body">
-                <form id="overtime-form" class="form-grid">
+                <form id="overtime-form" class="form-grid" onsubmit="submitOvertimeForm(event)">
                   <div class="field full">
                     <label>Nhân viên</label>
                     <select class="control" name="employeeId" data-employee required></select>
@@ -338,7 +338,7 @@
             <div class="panel">
               <div class="panel-head"><h2>Tạo giải trình chấm công</h2></div>
               <div class="panel-body">
-                <form id="explanation-form" class="form-grid">
+                <form id="explanation-form" class="form-grid" onsubmit="submitExplanationForm(event)">
                   <div class="field full">
                     <label>Nhân viên</label>
                     <select class="control" name="employeeId" data-employee required></select>
@@ -381,7 +381,7 @@
             <div class="panel">
               <div class="panel-head">
                 <h2>Lịch sử đơn yêu cầu</h2>
-                <button class="btn" id="request-history-refresh">Làm mới</button>
+                <button class="btn" id="request-history-refresh" onclick="loadRequestHistory(true)">Làm mới</button>
               </div>
               <div class="panel-body flush">
                 <div class="table-wrap">
@@ -412,7 +412,7 @@
               <p>Xử lý đơn giải trình chấm công và đề nghị làm thêm giờ.</p>
             </div>
             <div class="toolbar">
-              <button class="btn" id="approval-refresh">Tải lại danh sách</button>
+              <button class="btn" id="approval-refresh" onclick="loadApprovals(true)">Tải lại danh sách</button>
             </div>
           </div>
 
@@ -420,7 +420,7 @@
             <div class="filters">
               <div class="field">
                 <label for="approval-type">Loại đơn</label>
-                <select class="control" id="approval-type">
+                <select class="control" id="approval-type" onchange="renderApprovals()">
                   <option value="">Tất cả</option>
                   <option value="explanation">Giải trình</option>
                   <option value="overtime">Làm thêm giờ</option>
@@ -428,7 +428,7 @@
               </div>
               <div class="field">
                 <label for="approval-status">Trạng thái</label>
-                <select class="control" id="approval-status">
+                <select class="control" id="approval-status" onchange="renderApprovals()">
                   <option value="">Tất cả</option>
                   <option>Pending</option>
                   <option>Approved</option>
@@ -437,9 +437,9 @@
               </div>
               <div class="field wide">
                 <label for="approval-keyword">Tìm kiếm</label>
-                <input class="control" id="approval-keyword" type="search" placeholder="Tên hoặc mã nhân viên">
+                <input class="control" id="approval-keyword" type="search" placeholder="Tên hoặc mã nhân viên" oninput="renderApprovals()">
               </div>
-              <button class="btn primary" id="approval-search">Lọc đơn</button>
+              <button class="btn primary" id="approval-search" onclick="renderApprovals()">Lọc đơn</button>
             </div>
 
             <div class="panel-head">
@@ -476,7 +476,7 @@
             </div>
             <div class="toolbar">
               <button class="btn" onclick="window.print()">In</button>
-              <button class="btn" id="report-export">Xuất CSV</button>
+              <button class="btn" id="report-export" onclick="exportReportCsv()">Xuất CSV</button>
             </div>
           </div>
 
@@ -486,9 +486,9 @@
                 <label for="report-month">Tháng báo cáo</label>
                 <input class="control" id="report-month" type="month">
               </div>
-              <button class="btn" id="report-load">Tải báo cáo</button>
-              <button class="btn primary" id="report-generate">Tạo summary kỳ công</button>
-              <button class="btn danger" id="report-lock">Khóa kỳ công</button>
+              <button class="btn" id="report-load" onclick="loadReport()">Tải báo cáo</button>
+              <button class="btn primary" id="report-generate" onclick="generateSummary()">Tạo summary kỳ công</button>
+              <button class="btn danger" id="report-lock" onclick="lockPeriod()">Khóa kỳ công</button>
             </div>
 
             <div class="panel-body">
@@ -542,14 +542,14 @@
               <p>Quản lý ca làm việc, quy tắc chấm công và quy tắc làm thêm.</p>
             </div>
             <div class="toolbar">
-              <button class="btn" id="config-refresh">Làm mới</button>
+              <button class="btn" id="config-refresh" onclick="loadConfig()">Làm mới</button>
             </div>
           </div>
 
           <div class="subnav" id="config-tabs">
-            <button class="active" data-sub="shifts">Ca làm việc</button>
-            <button data-sub="rules">Quy tắc chấm công</button>
-            <button data-sub="ot-rules">Quy tắc OT</button>
+            <button class="active" data-sub="shifts" onclick="switchSubTab(this.parentElement, 'config', 'shifts')">Ca làm việc</button>
+            <button data-sub="rules" onclick="switchSubTab(this.parentElement, 'config', 'rules')">Quy tắc chấm công</button>
+            <button data-sub="ot-rules" onclick="switchSubTab(this.parentElement, 'config', 'ot-rules')">Quy tắc OT</button>
           </div>
 
           <!-- Tab 6.1: Ca làm việc -->
@@ -557,7 +557,7 @@
             <div class="panel">
               <div class="panel-head">
                 <h2>Danh sách ca làm việc</h2>
-                <button class="btn primary" data-config-add="shifts">Thêm ca</button>
+                <button class="btn primary" data-config-add="shifts" onclick="openConfigForm('shifts')">Thêm ca</button>
               </div>
               <div class="panel-body flush">
                 <div class="table-wrap">
@@ -585,7 +585,7 @@
             <div class="panel">
               <div class="panel-head">
                 <h2>Quy tắc chấm công</h2>
-                <button class="btn primary" data-config-add="rules">Thêm quy tắc</button>
+                <button class="btn primary" data-config-add="rules" onclick="openConfigForm('rules')">Thêm quy tắc</button>
               </div>
               <div class="panel-body flush">
                 <div class="table-wrap">
@@ -613,7 +613,7 @@
             <div class="panel">
               <div class="panel-head">
                 <h2>Hệ số OT chung</h2>
-                <button class="btn primary" data-config-add="ot-rules">Thêm quy tắc OT</button>
+                <button class="btn primary" data-config-add="ot-rules" onclick="openConfigForm('ot-rules')">Thêm quy tắc OT</button>
               </div>
               <div class="panel-body flush">
                 <div class="table-wrap">
@@ -643,7 +643,7 @@
 
   <!-- Hộp thoại Cấu hình -->
   <dialog id="config-dialog">
-    <form method="dialog" id="config-form">
+    <form method="dialog" id="config-form" onsubmit="saveConfigForm(event)">
       <div class="dialog-head">
         <h2 id="config-dialog-title">Cấu hình</h2>
         <button class="btn" value="cancel" formnovalidate aria-label="Đóng">Đóng</button>
@@ -660,7 +660,7 @@
 
   <!-- Hộp thoại Từ chối yêu cầu -->
   <dialog id="reject-dialog">
-    <form method="dialog" id="reject-form">
+    <form method="dialog" id="reject-form" onsubmit="submitRejectForm(event)">
       <div class="dialog-head">
         <h2>Từ chối yêu cầu</h2>
         <button class="btn" value="cancel" formnovalidate>Đóng</button>
