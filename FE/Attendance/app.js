@@ -244,7 +244,7 @@ async function fetchAllEmployees() {
   }
   return employees;
 }
-
+api-status
 async function loadEmployees() {
   const employees = await fetchAllEmployees();
   state.employees = employees;
@@ -307,6 +307,17 @@ function switchPage(pageName) {
 function switchSubTab(container, panelPrefix, tabName) {
   $$(".subnav button", container).forEach(btn => btn.classList.toggle("active", btn.dataset.sub === tabName));
   $$(".subpanel", container.parentElement).forEach(panel => panel.classList.toggle("active", panel.id === `${panelPrefix}-${tabName}`));
+}
+
+function switchRequestTab(tabName) {
+  switchSubTab($("#request-tabs"), "request", tabName);
+  if (tabName === "history") loadRequestHistory();
+}
+
+async function refreshCheckinPage() {
+  await loadShifts();
+  await loadCheckinHistory(true);
+  await updateSelectedEmployee();
 }
 
 /* =========================================================
@@ -794,19 +805,18 @@ function renderApprovals() {
           <td>
             <div class="actions">
               ${x.status === "Pending"
-                ? `<button class="btn success" data-approve="${x.kind}:${x.id}">Duyệt</button><button class="btn danger" data-reject="${x.kind}:${x.id}">Từ chối</button>`
+                ? `<button class="btn success" onclick="decideApproval('${escapeHtml(x.kind)}:${escapeHtml(x.id)}', true)">Duyệt</button><button class="btn danger" onclick="openRejectDialog('${escapeHtml(x.kind)}:${escapeHtml(x.id)}')">Từ chối</button>`
                 : "—"}
             </div>
           </td>
         </tr>`).join("")
     : emptyRow(7);
+}
 
-  $$("[data-approve]").forEach(btn => btn.addEventListener("click", () => decideApproval(btn.dataset.approve, true)));
-  $$("[data-reject]").forEach(btn => btn.addEventListener("click", () => {
-    state.approvalSelection = btn.dataset.reject;
-    $("#reject-reason").value = "";
-    $("#reject-dialog").showModal();
-  }));
+function openRejectDialog(key) {
+  state.approvalSelection = key;
+  $("#reject-reason").value = "";
+  $("#reject-dialog").showModal();
 }
 
 async function decideApproval(key, approved, reason = "") {
@@ -1079,8 +1089,8 @@ function renderConfigTable(items, key, buildColumns) {
       <td><span class="pill ${x.isActive === false ? "" : "ok"}">${x.isActive === false ? "Ngưng áp dụng" : "Đang áp dụng"}</span></td>
       <td>
         <div class="actions">
-          <button class="btn" data-edit="${key}:${x.id}">Sửa</button>
-          <button class="btn danger" data-delete="${key}:${x.id}">Xóa</button>
+          <button class="btn" onclick="openConfigForm('${escapeHtml(key)}', '${escapeHtml(x.id)}')">Sửa</button>
+          <button class="btn danger" onclick="deleteConfig('${escapeHtml(key)}', '${escapeHtml(x.id)}')">Xóa</button>
         </div>
       </td>
     </tr>`).join("");
@@ -1107,9 +1117,6 @@ function renderConfig() {
     <td>${formatNumber(x.maxHoursPerMonth)} giờ</td>
     <td>${formatNumber(x.maxHoursPerYear)} giờ</td>
     <td>${formatDate(x.effectiveDate)}</td>`);
-
-  $$("[data-edit]").forEach(btn => btn.addEventListener("click", () => openConfigForm(...btn.dataset.edit.split(":"))));
-  $$("[data-delete]").forEach(btn => btn.addEventListener("click", () => deleteConfig(...btn.dataset.delete.split(":"))));
 }
 
 async function loadConfig() {
@@ -1216,59 +1223,8 @@ async function deleteConfig(key, id) {
 }
 
 /* =========================================================
- * 12. GẮN SỰ KIỆN & KHỞI TẠO ỨNG DỤNG
+ * 12. KHỞI TẠO ỨNG DỤNG
  * ========================================================= */
-function bindEvents() {
-  // Điều hướng trang & tab
-  $$(".nav-item").forEach(btn => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
-  $$("#request-tabs button").forEach(btn => btn.addEventListener("click", () => {
-    switchSubTab($("#request-tabs"), "request", btn.dataset.sub);
-    if (btn.dataset.sub === "history") loadRequestHistory();
-  }));
-  $$("#config-tabs button").forEach(btn => btn.addEventListener("click", () => switchSubTab($("#config-tabs"), "config", btn.dataset.sub)));
-
-  // Tổng quan
-  $("#overview-search").addEventListener("click", () => searchOverview(false));
-  $("#overview-refresh").addEventListener("click", () => searchOverview(true));
-  $("#overview-keyword").addEventListener("keydown", e => { if (e.key === "Enter") searchOverview(false); });
-  $("#overview-export").addEventListener("click", exportOverviewCsv);
-
-  // Chấm công tại quầy
-  $("#checkin-employee").addEventListener("change", updateSelectedEmployee);
-  $("#checkin-button").addEventListener("click", handleCheckIn);
-  $("#checkout-button").addEventListener("click", handleCheckOut);
-  $("#checkin-refresh").addEventListener("click", async () => {
-    await loadShifts();
-    await loadCheckinHistory(true);
-    await updateSelectedEmployee();
-  });
-
-  // Đơn yêu cầu
-  $("#leave-form").addEventListener("submit", submitLeaveForm);
-  $("#overtime-form").addEventListener("submit", submitOvertimeForm);
-  $("#explanation-form").addEventListener("submit", submitExplanationForm);
-  $("#request-history-refresh").addEventListener("click", () => loadRequestHistory(true));
-
-  // Phê duyệt
-  $("#approval-refresh").addEventListener("click", () => loadApprovals(true));
-  $("#approval-search").addEventListener("click", renderApprovals);
-  $("#approval-status").addEventListener("change", renderApprovals);
-  $("#approval-type").addEventListener("change", renderApprovals);
-  $("#approval-keyword").addEventListener("input", renderApprovals);
-  $("#reject-form").addEventListener("submit", submitRejectForm);
-
-  // Báo cáo & kỳ công
-  $("#report-load").addEventListener("click", loadReport);
-  $("#report-generate").addEventListener("click", generateSummary);
-  $("#report-lock").addEventListener("click", lockPeriod);
-  $("#report-export").addEventListener("click", exportReportCsv);
-
-  // Cấu hình
-  $$("[data-config-add]").forEach(btn => btn.addEventListener("click", () => openConfigForm(btn.dataset.configAdd)));
-  $("#config-form").addEventListener("submit", saveConfigForm);
-  $("#config-refresh").addEventListener("click", loadConfig);
-}
-
 async function initialize() {
   $("#api-url-label").textContent = API_URL;
   $("#overview-date").value = today();
@@ -1281,7 +1237,6 @@ async function initialize() {
     if (form.elements.date) form.elements.date.value = today();
   }
 
-  bindEvents();
   setInterval(updateClock, 1000);
   updateClock();
 
