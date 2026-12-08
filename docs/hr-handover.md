@@ -32,7 +32,7 @@ Solution dùng .NET 10. HR backend được chia thành:
 
 | Project | Trách nhiệm |
 |---|---|
-| HR.API | Controllers, Razor Pages, auth filters, exception middleware |
+| HR.API | Controllers, host cho giao diện HR.Web, auth filters, exception middleware |
 | HR.Application | DTO, service nghiệp vụ và interface |
 | HR.Domain | Entity, status và employment type |
 | HR.Infrastructure | EF Core, PostgreSQL, repositories, migration, scheduled job, lưu file |
@@ -864,7 +864,7 @@ Concurrency được áp dụng cho employee, offboarding và contract alert. V�
 
 ## 8. Razor Pages
 
-HR API cũng map Razor Pages phục vụ giao diện HTML. Đây không phải JSON endpoints:
+Mã nguồn giao diện nằm trong `FE/HR/Web`. Chạy `dotnet run --project src/HR/HR.API --launch-profile http` từ thư mục gốc rồi mở `http://localhost:5012` để xem các trang sau.
 
 | Route | Trang |
 |---|---|
@@ -902,5 +902,6 @@ ContractExpiryJob tạo ContractAlert nền theo cấu hình. Lỗi trên từng
 | Contract alerts | src/HR/HR.Application/Services/ContractAlerts/ContractAlertService.cs |
 | EF model | src/HR/HR.Infrastructure/Persistence/HrDbContext.cs |
 | API examples | src/HR/HR.API/HR.http |
-| HR web pages | src/HR/HR.API/Pages/ |
+| Trang Razor và layout dùng chung | FE/HR/Web/Pages/ |
+| JavaScript, CSS và favicon của web HR | FE/HR/Web/wwwroot/hr/ |
 | HR forms in desktop app | FE/Admin.WinForms/Controls/HR/ |

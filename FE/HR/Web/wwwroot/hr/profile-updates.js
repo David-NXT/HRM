@@ -10,6 +10,7 @@ function clearEditing(){editingRequestId=null;editingRequestVersion=null;loadedE
 // Lưu version cùng đúng hồ sơ đang hiển thị, không tự thay version khi gửi một nội dung cũ.
 function displayProfile(profile,employeeGuid){fillProfile(profile);loadedEmployeeVersion=profile.version;loadedEmployeeId=employeeGuid.toLowerCase();document.querySelector('#employeeSummary').textContent=`${profile.employeeCode} — ${profile.fullName}`}
 // Tải lại hồ sơ làm điểm bắt đầu cho một đề xuất mới; lỗi tải thì không cho dùng dữ liệu cũ để gửi.
+// Gọi API tải hồ sơ, danh sách đề nghị và thông báo - EmployeeService.GetAsync()/ProfileUpdateService.ListOwnedAsync()/ListNotificationsAsync()
 async function loadProfile(){
     if(busy)return;
     clearEditing();setBusy(true);
@@ -23,6 +24,7 @@ async function loadProfile(){
     }catch(error){statusBox.textContent=hrErrorMessage(error)}finally{setBusy(false)}
 }
 // Gửi phiên bản hồ sơ đã đọc và phiên bản bản nháp; API từ chối nếu một trong hai đã thay đổi.
+// Gọi API lưu hoặc gửi đề nghị: POST/PUT /me/update-requests - ProfileUpdateService.CreateAsync()/UpdateAsync()
 async function send(submit){
     if(busy)return;
     const employeeGuid=guidInput.value.trim();
@@ -44,6 +46,7 @@ async function send(submit){
     }catch(error){statusBox.textContent=hrErrorMessage(error)}finally{setBusy(false)}
 }
 // Đọc lại cả bản nháp và hồ sơ; nếu baseline cũ thì mở thông tin mới và yêu cầu nhập lại thay đổi có chủ đích.
+// Gọi API đọc lại hồ sơ và đề nghị trước khi sửa - EmployeeService.GetAsync()/ProfileUpdateService.ListOwnedAsync()
 async function editRequest(item){
     if(busy)return;
     clearEditing();setBusy(true);
@@ -60,7 +63,10 @@ async function editRequest(item){
     }catch(error){statusBox.textContent=hrErrorMessage(error)}finally{setBusy(false)}
 }
 function addCell(row,text){const cell=document.createElement('td');cell.textContent=text??'';row.append(cell);return cell}
+// Gọi API tải minh chứng: GET /me/update-requests/{id}/attachments/{attachmentId} - ProfileUpdateService.GetOwnedEvidenceAsync()
 async function downloadEvidence(requestId,attachmentId,fileName){try{const blob=await request(`/me/update-requests/${requestId}/attachments/${attachmentId}`,{download:true});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=fileName;link.click();URL.revokeObjectURL(link.href)}catch(error){statusBox.textContent=hrErrorMessage(error)}}
+// Gọi API danh sách đề nghị; callback Hủy gọi POST /me/update-requests/{id}/cancel - ProfileUpdateService.ListOwnedAsync()/CancelAsync()
 async function loadRequests(){const items=await request('/me/update-requests');requestBody.replaceChildren();for(const item of items){const row=document.createElement('tr');addCell(row,item.profileUpdateRequestId);addCell(row,hrLabel(item.status));addCell(row,item.submittedAt||'—');addCell(row,item.reviewReason||'');const actions=addCell(row,'');actions.className='actions';for(const attachment of item.attachments){const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Tải minh chứng';button.title=attachment.originalFileName;button.onclick=()=>downloadEvidence(item.profileUpdateRequestId,attachment.profileUpdateAttachmentId,attachment.originalFileName);actions.append(button)}if(item.status==='DRAFT'||item.status==='NEED_MORE_INFO'){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Sửa';edit.onclick=()=>editRequest(item);actions.append(edit)}if(item.status==='DRAFT'||item.status==='PENDING'){const cancel=document.createElement('button');cancel.type='button';cancel.className='danger';cancel.textContent='Hủy';cancel.onclick=async()=>{if(busy)return;setBusy(true);try{await request(`/me/update-requests/${item.profileUpdateRequestId}/cancel`,{method:'POST'});if(editingRequestId===item.profileUpdateRequestId)clearEditing();await loadRequests()}catch(error){statusBox.textContent=hrErrorMessage(error)}finally{setBusy(false)}};actions.append(cancel)}requestBody.append(row)}}
+// Gọi API thông báo: GET /me/notifications - ProfileUpdateService.ListNotificationsAsync()
 async function loadNotifications(){const items=await request('/me/notifications');const root=document.querySelector('#notifications');root.replaceChildren();if(!items.length){root.textContent='Chưa có thông báo.';return}for(const item of items){const div=document.createElement('div');div.className='notice';div.textContent=`${item.title}: ${item.message} (${new Date(item.createdAt).toLocaleString('vi-VN')})`;root.append(div)}}
 document.querySelector('#loadProfile').onclick=loadProfile;document.querySelector('#saveDraft').onclick=()=>send(false);profileForm.onsubmit=event=>{event.preventDefault();send(true)};guidInput.oninput=()=>{clearEditing();requestBody.replaceChildren();document.querySelector('#notifications').replaceChildren();document.querySelector('#employeeSummary').textContent='';statusBox.textContent='Hãy tải hồ sơ của nhân viên vừa chọn trước khi soạn yêu cầu.'};if(guidInput.value)loadProfile();
