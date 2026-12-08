@@ -5,6 +5,7 @@ async function request(url,options={}){const response=await fetch(url,{...option
 function updateReviewButton(){document.querySelector('#submitReview').disabled=saving||!currentRequest||currentRequest.status!=='PENDING'||(profileChanged&&document.querySelector('#decision').value==='APPROVE')}
 function clearSelection(){currentRequest=null;profileChanged=false;document.querySelector('#employeeSummary').textContent='';document.querySelector('#currentProfile').replaceChildren();document.querySelector('#changes').replaceChildren();document.querySelector('#files').replaceChildren();document.querySelector('#reviewHistory').replaceChildren();document.querySelector('#reason').value='';updateReviewButton()}
 // Làm mới danh sách đồng thời bỏ phiên bản yêu cầu cũ đang mở để tránh duyệt nhầm sau khi đổi bộ lọc.
+// Gọi API danh sách đề nghị theo trạng thái: GET /update-requests - ProfileUpdateService.ListForReviewAsync()
 async function load(){
     if(saving)return;
     const generation=++selectionGeneration;clearSelection();requestSelect.disabled=true;
@@ -14,6 +15,7 @@ async function load(){
 }
 function renderChanges(changes,root=document.querySelector('#changes')){root.replaceChildren();for(const key of ['fullName','dateOfBirth','gender','email','phone','citizenId','address']){const label=document.createElement('dt');label.textContent=hrFieldLabel(key);const content=document.createElement('dd');content.textContent=hrFieldValue(key,changes[key]);content.className='changed';root.append(label,content)}}
 // Giữ version của đề xuất đã xem và đối chiếu baseline; bỏ kết quả tải cũ nếu HR đã chọn một yêu cầu khác.
+// Gọi API đề nghị và hồ sơ nhân viên: GET /update-requests/{id}, /employees/{employeeId} - ProfileUpdateService.GetForReviewAsync()/EmployeeService.GetAsync()
 async function showRequest(){
     if(saving)return;
     const id=requestSelect.value,generation=++selectionGeneration;clearSelection();if(!id)return;
@@ -49,8 +51,10 @@ async function showRequest(){
     }catch(error){if(generation===selectionGeneration)statusBox.textContent=hrErrorMessage(error)}
     finally{if(generation===selectionGeneration)updateReviewButton()}
 }
+// Gọi API tải minh chứng: GET /update-requests/{id}/attachments/{attachmentId} - ProfileUpdateService.GetReviewEvidenceAsync()
 async function downloadFile(requestId,attachmentId,fileName){try{const blob=await request(`/update-requests/${requestId}/attachments/${attachmentId}`,{download:true});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=fileName;link.click();URL.revokeObjectURL(link.href)}catch(error){statusBox.textContent=hrErrorMessage(error)}}
 // Gửi đúng version HR đã xem; API kiểm tra lại request và hồ sơ trước khi cập nhật cùng một giao dịch.
+// Gọi API gửi quyết định duyệt: POST /update-requests/{id}/review - ProfileUpdateService.ReviewAsync()
 async function submitReview(){
     if(saving||!currentRequest||requestSelect.value!==currentRequest.profileUpdateRequestId)return;
     const selected=currentRequest,decision=document.querySelector('#decision').value,reason=document.querySelector('#reason').value.trim()||null;
